@@ -13,3 +13,6 @@ export * from './private';
 export * from './testswarm';
 export * from './commands';
 export * from './default-henge';
+export * from './swarm-chain-glyph';
+export * from './assets';
+export * from './vcs';

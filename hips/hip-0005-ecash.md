@@ -70,3 +70,11 @@ block log. Ecash moves small payments off the chain and hides the link between i
 
 - DKG choice (Pedersen or FROST-style) for live mode.
 - Whether to reuse the committee as guardians.
+
+<!-- spec-overlay:end -->
+## 22. Ecash
+
+From [HIP-0005](hips/hip-0005-ecash.md).
+
+Optional micropayments use threshold blind BLS signatures: issue, reissue, redeem, and a second spend is refused. The federation is one process with a trusted dealer (MOCK). A distributed key generation ceremony is not built.
+<!-- /spec-overlay -->

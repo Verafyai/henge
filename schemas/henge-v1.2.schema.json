@@ -750,7 +750,7 @@
     },
     "chain": {
       "type": "object",
-      "description": "The Henge's local chain (HIP-0002 to HIP-0006). Optional. Off unless enabled.",
+      "description": "Local chain settings (HIP-0002). Optional. The chain runs only after the Swarm Chain Glyph is added. enabled true in this file does not install the Glyph.",
       "required": [
         "enabled",
         "mode"

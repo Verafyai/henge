@@ -84,3 +84,11 @@ full epoch loses `downtime_reputation_penalty` (test default 10). Downtime never
 
 - Spot-check rate per Henge or adaptive by reputation?
 - Normalization rules for structured outputs (JSON, code).
+
+<!-- spec-overlay:end -->
+## 20. Swarm validation
+
+From [HIP-0003](hips/hip-0003-swarm-validation.md).
+
+Spot-check reruns use a fixed seed. A faked receipt and a sequencer double-sign are fraud proofs. The reporter is paid part of the slash. Liveness is reputation. A second validator for non-deterministic models is not built.
+<!-- /spec-overlay -->

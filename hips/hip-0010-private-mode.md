@@ -140,3 +140,11 @@ cover messages.
 - Which proof system, and who runs the trusted setup if it needs one.
 - View keys for audit: per note, per member or none?
 - Should a Henge be able to force encrypted mode for all agents?
+
+<!-- spec-overlay:end -->
+## 27. Private mode
+
+From [HIP-0010](hips/hip-0010-private-mode.md).
+
+Off, encrypted or shielded, per Henge and per agent. Encrypted mode uses sealed boxes (x25519, HKDF, XChaCha20-Poly1305), padding, batching and cover traffic. Shielded mode keeps commitments, nullifiers and Merkle roots on chain. The prover is a trusted signer, not a zero-knowledge proof. When Private mode is on, asset chunks and git objects from the optional Glyphs can be encrypted at rest. A mixnet is not built.
+<!-- /spec-overlay -->

@@ -18,7 +18,9 @@
     "db:reset": "pnpm --filter @swarm-explorer/db reset",
     "cli": "pnpm --filter @swarm-explorer/cli start",
     "henge:testswarm": "pnpm --silent --filter @swarm-explorer/henge-chain testswarm",
-    "hips:lint": "node scripts/hips-lint.mjs"
+    "hips:lint": "node scripts/hips-lint.mjs",
+    "spec:build": "node scripts/spec-build.mjs --write",
+    "spec:check": "node scripts/spec-build.mjs --check"
   },
   "devDependencies": {
     "eslint": "^9.39.5",

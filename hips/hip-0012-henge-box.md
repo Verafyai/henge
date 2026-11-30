@@ -16,7 +16,8 @@ requires: [2, 4, 8, 10]
 Henge Box is an optional, dedicated home machine image for people who want to run Henge full time.
 It is based on Omarchy (Arch Linux with Hyprland) and ships with the Henge client, the local chain
 node and sequencer, the Test Swarm, a local model runtime, model management and the DVCS and asset
-store. **It is never the default.** Henge keeps running on whatever computer you already have.
+store. Those last two are HIP-0014 and HIP-0013. They are optional Glyphs, not built here.
+**It is never the default.** Henge keeps running on whatever computer you already have.
 This HIP is a spec only. Nothing here is built.
 
 ## Motivation
@@ -145,3 +146,11 @@ Spec only. No image, ISO, script or installer exists. Nothing in this PR builds 
 - Secure boot with custom keys or shim?
 - Should Verafy sell certified boxes, or only publish the image?
 - Measured numbers for each tier.
+
+<!-- spec-overlay:end -->
+## 29. Henge Box
+
+From [HIP-0012](hips/hip-0012-henge-box.md). Spec only. Nothing is built.
+
+Henge Box is an optional Omarchy appliance for people who want a machine that runs Henge full time. It is never the default. It is not required to use the chain, Assets or Version Control.
+<!-- /spec-overlay -->

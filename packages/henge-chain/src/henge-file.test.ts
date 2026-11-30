@@ -3,7 +3,10 @@ import { resolve } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { assetStreamStatus } from './assets';
+import { vcsStatus } from './vcs';
 import { HENGE_HENGE, seedHenges, shouldOfferDefaultHenge } from './default-henge';
+import { swarmChainInstalled } from './swarm-chain-glyph';
 
 const root = resolve(__dirname, '../../..');
 const schema = JSON.parse(readFileSync(resolve(root, 'schemas/henge-v1.2.schema.json'), 'utf8'));
@@ -19,6 +22,19 @@ describe('.henge 1.2 schema', () => {
     expect(doc.admission.mode).toBe('open');
     expect(doc.pinned_repo.url).toBe(HENGE_HENGE.pinnedRepo);
     expect(doc.chain.mode).toBe('test');
+    expect(doc.chain.enabled).toBe(false);
+    const uses = (doc.glyphs as { use: string }[]).map((g) => g.use);
+    expect(swarmChainInstalled(uses)).toBe(false);
+    expect(uses.join(' ')).not.toMatch(/verafy\/assets|decentralized-vcs|swarm-chain/);
+  });
+
+  it('treats a glyphs entry as the install switch', () => {
+    expect(swarmChainInstalled([])).toBe(false);
+    expect(swarmChainInstalled(['verafy/governance@^1.0.0'])).toBe(false);
+    expect(swarmChainInstalled(['verafy/swarm-chain@^1.0.0'])).toBe(true);
+    expect(assetStreamStatus().storesBytes).toBe(true);
+    expect(assetStreamStatus().s3).toBe('MOCK');
+    expect(vcsStatus().crdt).toBe('NOT DONE');
   });
 
   it('validates the modding example with chain, privacy and hips', () => {

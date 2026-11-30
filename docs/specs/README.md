@@ -9,7 +9,7 @@ Start with the master spec at the repo root: [`SPEC.md`](../../SPEC.md). Everyth
 | [`../../HENGE-FILE.md`](../../HENGE-FILE.md) | The `.henge` file 1.2: every field, chain, privacy and HIPs sections, amendments, signing, generator guide | Draft 1.2 |
 | [`../../STYLE-GUIDE.md`](../../STYLE-GUIDE.md) | Colors, type, components, Factory patterns, voice | Current |
 | [`../../FORKING.md`](../../FORKING.md) | Run and rebrand your own Henge server | Current |
-| [`../../hips/README.md`](../../hips/README.md) | Henge Improvement Proposals: process, local chain, validation, bonding, ecash, committee, Test Swarm, visualizer, Private mode, Henge Henge, Henge Box | Index |
+| [`../../hips/README.md`](../../hips/README.md) | Henge Improvement Proposals: process, optional Swarm Chain, validation, bonding, ecash, committee, Test Swarm, visualizer, Private mode, Henge Henge, Henge Box, Asset Stream, Version Control | Index |
 | [`../../TESTSWARM.md`](../../TESTSWARM.md) | Run a whole Henge locally in test mode | Current |
 | [`HENGE-V2-SPEC.md`](HENGE-V2-SPEC.md) | `.henge` 1.0, Glyphs and Runes, community layer, client, landing page, science plan | v2.1 |
 

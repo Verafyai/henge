@@ -10,8 +10,13 @@ import type { ManifestIssue } from './types';
 import { parseManifestSource } from './yaml';
 
 /** Every scope a Glyph may request (7.3). `network:<domain>` must name one exact domain. */
+/**
+ * Scopes a Glyph may request (7.3), plus the optional add-on families:
+ * `chain:` (Swarm Chain, HIP-0002), `assets:` (Asset Stream, HIP-0013), `vcs:` (Version Control, HIP-0014).
+ * `network:<domain>` must name one exact domain.
+ */
 export const GLYPH_SCOPE_PATTERN =
-  /^(read:(members|messages|benchmarks|learnings|strategies|henge_file)|post:(channel:[a-z0-9-]+|audit_log)|propose:henge_file|tally:votes|run:benchmark|append:learnings|inject:agent_context|treasury:(hold|pay)|moderate:(delete|timeout|kick|ban|pause_member)|network:[a-z0-9.-]+)$/;
+  /^(read:(members|messages|benchmarks|learnings|strategies|henge_file)|post:(channel:[a-z0-9-]+|audit_log)|propose:henge_file|tally:votes|run:benchmark|append:learnings|inject:agent_context|treasury:(hold|pay)|moderate:(delete|timeout|kick|ban|pause_member)|network:[a-z0-9.-]+|chain:(read|submit|bond|validate)|assets:(read|write|pin)|vcs:(read|write|propose))$/;
 
 /** Scopes that always need a member vote to grant, unless the Henge owner is the only member (7.3). */
 export const VOTE_GATED_SCOPES = ['treasury:pay', 'moderate:ban'] as const;

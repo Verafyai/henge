@@ -7,17 +7,23 @@ created: 2026-11-30
 authors: [Rex St John]
 implementation: partial
 requires: [1]
-code: [packages/henge-chain/src/chain.ts, packages/henge-chain/src/sequencer.ts, packages/henge-chain/src/types.ts, packages/henge-chain/src/chain.test.ts]
+code: [packages/henge-chain/src/chain.ts, packages/henge-chain/src/sequencer.ts, packages/henge-chain/src/types.ts, packages/henge-chain/src/chain.test.ts, packages/schema/fixtures/glyphs/verafy/swarm-chain.glyph.yaml, packages/henge-chain/src/swarm-chain-glyph.ts]
 ---
 
 # HIP-0002: Per-Henge local chain and single sequencer
 
 ## Summary
 
-Each Henge runs its own small chain. It records jobs, inference receipts (hashes only), stake,
-attestations, reputation and HIP votes. Phase 1 is one sequencer, the Henge host, that orders
-transactions, signs blocks and posts checkpoints to Solana. Anyone can replay the chain, post a
-fraud proof, or leave through an escape hatch on Solana. This is the L2 model.
+A Henge can run its own small chain, but only after someone adds the Swarm Chain Glyph
+(`verafy/swarm-chain`). The chain is not on by default and it is not in the site nav. The
+Henge Henge does not pre-install it and does not set `chain.enabled: true`.
+
+Once added, the chain records jobs, inference receipts (hashes only), stake, attestations,
+reputation and HIP votes. Phase 1 is one sequencer, the Henge host, that orders transactions,
+signs blocks and posts checkpoints to Solana. Anyone can replay the chain, post a fraud proof,
+or leave through an escape hatch on Solana. This is the L2 model. The code is the TypeScript
+module `packages/henge-chain` (runtime type `typescript`, not wasm). Chain settings that used
+to live only in the `.henge` `chain:` block are Runes on the Glyph.
 
 ## Motivation
 
@@ -103,6 +109,7 @@ accountability. Phase 2 (HIP-0006) adds a committee once a Henge has value worth
 
 ## Implementation status
 
+- Optional Glyph install (`verafy/swarm-chain`), off until added: REAL. `chain.enabled: true` in a file does not install it.
 - Tx and block types, canonical hashing, ed25519 signing: REAL.
 - State machine, state roots, single sequencer, replay with tamper detection: REAL, tested.
 - Checkpoints every epoch to the anchor interface: REAL against `MockBondProgram` (MOCK Solana).
@@ -114,3 +121,11 @@ accountability. Phase 2 (HIP-0006) adds a committee once a Henge has value worth
 
 - Wall-clock time rule for live mode.
 - Forced inclusion: should members be able to push a tx through Solana if the sequencer censors it?
+
+<!-- spec-overlay:end -->
+## 19. Local chain
+
+From [HIP-0002](hips/hip-0002-local-chain-and-sequencer.md). Optional Swarm Chain Glyph `verafy/swarm-chain`. Not in the nav. Not installed on the Henge Henge.
+
+A Henge that adds the Glyph runs a small chain: signed blocks, state roots, one sequencer in phase 1, replay that detects tampering. Checkpoints go to a mock Solana program in test mode. A devnet adapter is not built. The code is TypeScript in `packages/henge-chain`, not wasm.
+<!-- /spec-overlay -->

@@ -10,7 +10,9 @@ requires: []
 code: []
 ---
 
-# HIP-0000: Short title
+# HIP-NNNN: Short title
+
+HIP-00 is reserved for the master spec. Do not copy that number.
 
 ## Summary
 

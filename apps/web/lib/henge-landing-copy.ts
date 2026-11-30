@@ -24,7 +24,6 @@ export const nav = {
     { label: 'Glyphs', href: '/#glyphs' },
     { label: 'The .henge file', href: '/#henge-file' },
     { label: 'Science', href: '/#science' },
-    { label: 'Chain', href: '/chain' },
     { label: 'Docs', href: '/spec' },
   ] satisfies Link[],
   button: { label: 'Download Henge', href: '/download' } satisfies Link,
@@ -188,6 +187,8 @@ export const glyphDirectory = {
   p: 'These Glyphs are published by Verafy. Each one gives a Henge a new power and is configured with Runes. This list is read-only; Glyphs are added from the Henge client.',
   runesLabel: 'Example Runes',
   note: 'The Runes shown are examples of what each Glyph can be configured with.',
+  addonsTitle: 'Optional add-ons',
+  addonsP: 'These Glyphs are not installed until a Henge adds them. The Henge Henge does not include them.',
   items: [
     {
       name: 'Governance Glyph',
@@ -214,6 +215,26 @@ export const glyphDirectory = {
       kind: 'moderation',
       body: 'Automated moderation: auto-timeout on report bursts, link filters, writes to the audit log.',
       runes: ['auto_timeout.reports', 'auto_timeout.window_minutes', 'auto_timeout.duration_minutes', 'link_filter'],
+    },
+  ],
+  addons: [
+    {
+      name: 'Swarm Chain Glyph',
+      kind: 'chain',
+      body: 'A local chain for one Henge. Off until you add it. The chain view stays closed until then.',
+      runes: ['mode', 'phase', 'epoch_blocks', 'committee.size', 'bonding.asset', 'privacy.default'],
+    },
+    {
+      name: 'Assets Glyph',
+      kind: 'assets',
+      body: 'Art review, locks, licenses, packs and content-defined chunks. Off until you add it.',
+      runes: ['review.required_approvals', 'license.allowed', 'generated.allowed', 'lock.extensions', 'pack.publish_requires_vote'],
+    },
+    {
+      name: 'Version Control Glyph',
+      kind: 'vcs',
+      body: 'Signed git objects and a signed ref log for the pinned repo. Off until you add it.',
+      runes: ['protected_branches', 'commits.signed', 'review.governance', 'large_files.pointer', 'remote.github'],
     },
   ],
 } as const;

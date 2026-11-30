@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
-import { ChainConsole } from './console';
+import { ChainGate } from './gate';
 import './chain.css';
 
-export const metadata: Metadata = { title: 'Local chain and Test Swarm' };
+export const metadata: Metadata = { title: 'Swarm Chain' };
 
 /**
- * /chain: the Henge local chain in test mode (HIP-0007, HIP-0008, HIP-0009, HIP-0010, HIP-0011).
- * Runs a real Test Swarm in the browser, or attaches to `pnpm henge:testswarm` with
- * `?swarm=http://127.0.0.1:8790`. Test tokens only.
+ * /chain is the Swarm Chain Glyph (HIP-0002). It stays dark until the Glyph is added.
+ * After that it runs the Test Swarm in the tab, or attaches to `pnpm henge:testswarm`
+ * with `?swarm=http://127.0.0.1:8790`. Test tokens only. The Glyph is not in the site nav.
  */
 export default function ChainPage() {
-  return <ChainConsole />;
+  return <ChainGate />;
 }

@@ -12,7 +12,7 @@
     "id": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$", "description": "<publisher>/<glyph>" },
     "name": { "type": "string", "maxLength": 40, "description": "Display name, ends in 'Glyph', e.g. 'Governance Glyph'." },
     "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
-    "kind": { "enum": ["governance", "treasury", "benchmark", "strategy", "learnings", "moderation", "community", "custom"] },
+    "kind": { "enum": ["governance", "treasury", "benchmark", "strategy", "learnings", "moderation", "community", "chain", "assets", "vcs", "custom"], "description": "chain, assets and vcs are optional add-on Glyphs. They are not installed until a Henge adds them." },
     "summary": { "type": "string", "maxLength": 160 },
     "description": { "type": "string", "maxLength": 4000 },
     "icon": { "type": "string", "description": "Bundle-relative path to a square SVG or PNG, max 256 KB." },
@@ -31,7 +31,7 @@
     "runtime": {
       "type": "object", "required": ["type"],
       "properties": {
-        "type": { "enum": ["declarative", "wasm", "container"], "description": "declarative = rules only, no code. wasm/container run sandboxed in the coordinator or local node, never with member keys." },
+        "type": { "enum": ["declarative", "wasm", "container", "typescript"], "description": "declarative = rules only, no code. wasm/container run sandboxed, never with member keys. typescript = a TypeScript module on the coordinator or local node (packages/henge-chain). It is not wasm and it is not a container." },
         "entry": { "type": "string" },
         "digest": { "type": ["string", "null"] },
         "runs_on": { "enum": ["coordinator", "local_node", "both"] },
@@ -51,7 +51,7 @@
           "type": "array", "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^(read:(members|messages|benchmarks|learnings|strategies|henge_file)|post:(channel:[a-z0-9-]+|audit_log)|propose:henge_file|tally:votes|run:benchmark|append:learnings|inject:agent_context|treasury:(hold|pay)|moderate:(delete|timeout|kick|ban|pause_member)|network:[a-z0-9.-]+)$"
+            "pattern": "^(read:(members|messages|benchmarks|learnings|strategies|henge_file)|post:(channel:[a-z0-9-]+|audit_log)|propose:henge_file|tally:votes|run:benchmark|append:learnings|inject:agent_context|treasury:(hold|pay)|moderate:(delete|timeout|kick|ban|pause_member)|network:[a-z0-9.-]+|chain:(read|submit|bond|validate)|assets:(read|write|pin)|vcs:(read|write|propose))$"
           },
           "description": "Scopes shown on the 'This Glyph will be able to' consent screen. The Henge grants a subset in its .henge file."
         },

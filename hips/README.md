@@ -9,6 +9,7 @@ parts real, some mock or not done), **mock** (a marked stub behind the real inte
 
 | HIP | Title | Type | Status | Implementation |
 |---|---|---|---|---|
+| [00](hip-0000-henge-master-spec.md) | Henge master spec | Standards | Living | partial |
 | [0001](hip-0001-hip-process.md) | HIP purpose and process | Process | Review | real |
 | [0002](hip-0002-local-chain-and-sequencer.md) | Per-Henge local chain and single sequencer | Standards | Draft | partial |
 | [0003](hip-0003-swarm-validation.md) | Swarm validation and proof of useful inference | Standards | Draft | real |
@@ -21,3 +22,5 @@ parts real, some mock or not done), **mock** (a marked stub behind the real inte
 | [0010](hip-0010-private-mode.md) | Private mode | Standards | Draft | partial |
 | [0011](hip-0011-henge-henge.md) | The Henge Henge, the default Henge | Process | Draft | partial |
 | [0012](hip-0012-henge-box.md) | Henge Box, an optional Omarchy appliance | Informational | Draft | spec-only |
+| [0013](hip-0013-asset-stream.md) | Asset Stream, optional streaming asset storage | Standards | Draft | partial |
+| [0014](hip-0014-decentralized-vcs.md) | Version Control, optional decentralized git | Standards | Draft | partial |

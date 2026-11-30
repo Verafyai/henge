@@ -231,10 +231,10 @@ assets:
   review: { required_approvals: 2, roles: [art-lead, maintainer] }
   packs_publish_requires_vote: false
 
-# 1.2: the Henge's own local chain (HIP-0002 to HIP-0006). Optional. Test mode uses TEST tokens
-# and a mock Solana anchor. Every number below is an example, not a recommendation.
+# 1.2: local chain settings (HIP-0002). Optional. They do nothing until the Swarm Chain Glyph
+# is added. enabled stays false in this example. Every number below is an example.
 chain:
-  enabled: true
+  enabled: false
   mode: test
   phase: 1                                   # single sequencer first; 2 = rotating committee
   sequencer: { role: maintainer, holders: [example-maintainer-1] }

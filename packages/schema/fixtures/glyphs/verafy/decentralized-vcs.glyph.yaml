@@ -1,0 +1,47 @@
+# Version Control Glyph (SPEC section 9, HIP-0014). Optional. Not preinstalled.
+# Test mode speaks git objects. CRDT notes, libp2p and forge push are NOT DONE.
+glyph: "1.0"
+id: verafy/decentralized-vcs
+name: Version Control Glyph
+version: 1.0.0
+kind: vcs
+summary: Optional git object store with a signed ref log. Off until added. GitHub stays a remote.
+description: |
+  Git stays the interface. Commits and ref moves are signed with the node key.
+  A signed append-only ref log decides what main is, and a protected branch does not
+  move without a passed Governance proposal. Peers copy objects and check the hash.
+  Large files are Asset Stream pointers when that Glyph is also installed.
+  CRDT mode for notes is not built.
+icon: icon.svg
+publisher: { name: Verafy, url: https://verafy.ai }
+source: { repo: https://github.com/Verafyai/henge, commit: null, bundle_digest: null }
+runtime:
+  type: typescript
+  entry: packages/henge-chain/src/vcs.ts
+  runs_on: both
+permissions:
+  requests:
+    - vcs:read
+    - vcs:write
+    - vcs:propose
+    - read:henge_file
+    - post:channel:commits
+  never:
+    - See member API keys or GitHub tokens.
+    - Move a protected branch without a passed Governance proposal.
+    - Store a large binary as a git blob when Assets is installed.
+    - Rewrite another member's signed commit.
+    - Contact GitHub by itself. The remote is a name, not a push.
+runes:
+  - { id: protected_branches, name: Protected branches, type: string, default: main }
+  - { id: commits.signed, name: Require signed commits, type: boolean, default: true }
+  - { id: review.governance, name: Protected moves need Governance, type: boolean, default: true }
+  - { id: large_files.pointer, name: Large files as asset pointers, type: boolean, default: true }
+  - { id: remote.github, name: Keep GitHub as a remote, type: boolean, default: true }
+  - { id: merge.mode, name: Merge mode, type: enum, options: [git, crdt], default: git, description: "crdt is NOT DONE." }
+channels:
+  - { id: commits, type: text, category: work }
+commands:
+  - { name: propose-merge, description: Record a Governance proposal id before moving a protected branch, roles: [member] }
+compat: { henge: ">=1.0 <2", min_client_version: 0.2.0 }
+signatures: []

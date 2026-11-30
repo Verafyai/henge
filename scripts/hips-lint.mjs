@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
 const dir = join(root, 'hips');
-const STATUSES = ['Draft', 'Review', 'Last Call', 'Final', 'Withdrawn'];
+const STATUSES = ['Draft', 'Review', 'Last Call', 'Final', 'Living', 'Withdrawn'];
 const TYPES = ['Process', 'Standards', 'Informational'];
 const IMPL = ['real', 'partial', 'mock', 'spec-only', 'none', 'n/a'];
 const SECTIONS = ['## Summary', '## Motivation', '## Specification', '## Implementation status', '## Open questions'];
@@ -47,7 +47,8 @@ for (const f of files) {
   if (!TYPES.includes(fm.type)) err(f, `type "${fm.type}" not one of ${TYPES.join(', ')}`);
   if (!IMPL.includes(fm.implementation)) err(f, `implementation "${fm.implementation}" not one of ${IMPL.join(', ')}`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fm.created)) err(f, 'created must be YYYY-MM-DD');
-  if (fm.status === 'Final' && fm.implementation !== 'real' && fm.implementation !== 'n/a') err(f, 'a Final Standards HIP needs a real implementation');
+  if (fm.status === 'Living' && num !== 0) err(f, 'Living is only for HIP-00');
+  if (fm.status === 'Final' && fm.type === 'Standards' && fm.implementation !== 'real' && fm.implementation !== 'n/a') err(f, 'a Final Standards HIP needs a real implementation');
   for (const s of SECTIONS) if (!text.includes(`\n${s}`)) err(f, `missing section "${s}"`);
   if (text.includes('\u2014')) err(f, 'contains an em dash');
   for (const p of [].concat(fm.code ?? [])) if (!existsSync(join(root, p))) err(f, `code path does not exist: ${p}`);

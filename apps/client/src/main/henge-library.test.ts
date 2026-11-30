@@ -97,6 +97,18 @@ describe('creating and Glyphs', () => {
     expect(entry.runes?.['proposals.who_can_open']).toEqual(['maintainer']);
   });
 
+  it('catalogs Swarm Chain, Asset Stream and Version Control as optional Glyphs, not the default set', () => {
+    const glyphs = builtinGlyphs();
+    const ids = glyphs.map((g) => g.id);
+    expect(ids).toEqual(expect.arrayContaining(['verafy/swarm-chain', 'verafy/assets', 'verafy/decentralized-vcs']));
+    const chain = glyphs.find((g) => g.id === 'verafy/swarm-chain');
+    expect(chain?.kind).toBe('chain');
+    expect(chain?.runtime.type).toBe('typescript');
+    expect(buildFromTemplate(input).glyphs?.some((g) => g.use.includes('swarm-chain'))).toBe(false);
+    const withChain = buildFromTemplate({ ...input, glyphs: ['verafy/governance', 'verafy/swarm-chain'] });
+    expect(withChain.glyphs?.map((g) => g.use)).toContain('verafy/swarm-chain@^1.0.0');
+  });
+
   it('a joined member proposes adding a Glyph when the file needs a vote for glyphs.add', async () => {
     const v = await lib.resolve(exampleUrl);
     if (!v.ok) throw new Error('resolve');

@@ -8,6 +8,7 @@ It is a collective document. The Henge's own governance amends it. Every member 
 
 - Schema: [`schemas/henge-v1.2.schema.json`](schemas/henge-v1.2.schema.json) (1.1 stays at [`schemas/henge-v1.1.schema.json`](schemas/henge-v1.1.schema.json))
 - The default Henge, a complete real file: [`henges/henge-henge.henge.yaml`](henges/henge-henge.henge.yaml) ([HIP-0011](hips/hip-0011-henge-henge.md))
+- The master spec is generated from the HIPs: [`SPEC.md`](SPEC.md) (`pnpm spec:build`)
 - Changes to this format go through HIPs: [`hips/`](hips/README.md)
 - Full example: [`examples/modding.henge.yaml`](examples/modding.henge.yaml) (every value is an example)
 - Earlier example with full benchmark, runtime and community blocks: [`docs/specs/henge-v2/example.henge.yaml`](docs/specs/henge-v2/example.henge.yaml)
@@ -262,9 +263,11 @@ history:
 
 All three are optional. A Henge without `chain` works exactly as in 1.1.
 
+The chain does not turn on because this block is present. A Henge runs a chain only after someone adds the Swarm Chain Glyph (`verafy/swarm-chain`) through Add a Glyph, or proposes it when `glyphs.add` needs a vote. `enabled: true` is not how the Henge Henge ships. The fields below are the Glyph's Rune defaults. See [HIP-0002](hips/hip-0002-local-chain-and-sequencer.md). Asset Stream ([HIP-0013](hips/hip-0013-asset-stream.md)) and Version Control ([HIP-0014](hips/hip-0014-decentralized-vcs.md)) are optional Glyphs too, and they are not preloaded.
+
 ```yaml
 chain:
-  enabled: true
+  enabled: false                 # true does not install the Glyph; add verafy/swarm-chain
   mode: test                     # test (TEST tokens, mock anchor) | live
   phase: 1                       # 1 = single sequencer (HIP-0002), 2 = committee (HIP-0006)
   sequencer: { role: maintainer, holders: [rexstjohn] }

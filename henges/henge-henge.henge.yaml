@@ -216,8 +216,10 @@ swarm_control:
     anomaly_pause: [spend_spike, verification_failures]
   kill_switch: { subproject: [maintainer], henge: [founder, "mod_quorum:2"] }
 
+# The chain does not run until someone adds the Swarm Chain Glyph (verafy/swarm-chain).
+# enabled stays false here. These fields are the Rune defaults, not an install.
 chain:
-  enabled: true
+  enabled: false
   mode: test                                 # TEST tokens only until a Final HIP moves it to live
   phase: 1
   sequencer: { role: maintainer, holders: [rexstjohn] }

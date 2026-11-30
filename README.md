@@ -76,9 +76,9 @@ Try all of it on your machine in test mode with one command:
 pnpm henge:testswarm
 ```
 
-Walkthrough: [TESTSWARM.md](TESTSWARM.md). Live view: `/chain` in the web app. What is real and what is still mock is listed in every HIP.
+Walkthrough: [TESTSWARM.md](TESTSWARM.md). `/chain` runs the view only after a Henge adds the Swarm Chain Glyph. It is not in the nav. What is real and what is still mock is listed in every HIP.
 
-Henge changes through **Henge Improvement Proposals**: [`hips/`](hips/README.md). Highlights: [HIP-0001 process](hips/hip-0001-hip-process.md), [HIP-0002 local chain](hips/hip-0002-local-chain-and-sequencer.md), [HIP-0010 Private mode](hips/hip-0010-private-mode.md), [HIP-0011 Henge Henge](hips/hip-0011-henge-henge.md), and [HIP-0012 Henge Box](hips/hip-0012-henge-box.md), an optional Omarchy appliance that is spec only and never the default.
+Henge changes through **Henge Improvement Proposals**: [`hips/`](hips/README.md). Highlights: [HIP-0001 process](hips/hip-0001-hip-process.md), [HIP-0002 local chain](hips/hip-0002-local-chain-and-sequencer.md) (optional Swarm Chain Glyph), [HIP-0010 Private mode](hips/hip-0010-private-mode.md), [HIP-0011 Henge Henge](hips/hip-0011-henge-henge.md), [HIP-0012 Henge Box](hips/hip-0012-henge-box.md) (spec only), [HIP-0013 Asset Stream](hips/hip-0013-asset-stream.md) and [HIP-0014 Version Control](hips/hip-0014-decentralized-vcs.md). The last two are optional Glyphs with a mock stub, not a store.
 
 ### Fork it
 

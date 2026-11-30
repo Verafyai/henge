@@ -75,3 +75,11 @@ See HIP-0007.
 
 - Escape window length for live mode.
 - Whether burned stake should go to the treasury instead.
+
+<!-- spec-overlay:end -->
+## 21. Bonding and slashing
+
+From [HIP-0004](hips/hip-0004-bonding-and-slashing.md).
+
+Bond, unbond, cooldown and slashing run on the local chain in TEST tokens. The Solana bond program is a mock. USDC and SOL are not built.
+<!-- /spec-overlay -->

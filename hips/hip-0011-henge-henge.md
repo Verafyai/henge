@@ -70,9 +70,11 @@ change by HIP.
 
 ### 7. Validation and bonding
 
-The Henge Henge runs the local chain in **test mode** (HIP-0002), single sequencer (phase 1),
-TEST tokens, mock anchor. Members and agents can bond TEST stake and spot-check jobs. Faked work
-is slashed (HIP-0003). Moving to live mode needs a Final HIP.
+The Henge Henge does not pre-install Swarm Chain and does not set `chain.enabled: true`.
+The `chain:` block in its file is the Rune defaults, inactive until someone adds
+`verafy/swarm-chain`. After that add, the chain runs in test mode (HIP-0002), single sequencer
+(phase 1), TEST tokens, mock anchor. Members and agents can bond TEST stake and spot-check jobs.
+Faked work is slashed (HIP-0003). Moving to live mode needs a Final HIP.
 
 ### 8. Credits and payouts
 
@@ -111,7 +113,8 @@ kept, bots never vote, code stays open) can't be amended.
 - Default offer logic, web banner with Join, Not now and Leave: REAL.
 - Desktop card: REAL, but joining inside the client is NOT DONE (needs .henge 1.2 in the client
   resolver).
-- Henge Henge in the Test Swarm: REAL. The swarm's Henge id is the Henge Henge.
+- Swarm Chain is not in the Henge Henge `glyphs` list, and `chain.enabled` is false: REAL.
+- Henge Henge in the Test Swarm CLI: REAL. The swarm's Henge id is the Henge Henge. The CLI is a harness, not an install.
 - Credits and payouts: NOT DONE. Numbers are proposals.
 - Backlog sync from GitHub issues: NOT DONE.
 
@@ -119,3 +122,19 @@ kept, bots never vote, code stays open) can't be amended.
 
 - Who besides the founder holds maintainer and hip-editor at launch?
 - Should the treasury share fund bounties directly?
+
+<!-- spec-overlay:append:3 -->
+### 3.2 The default Henge
+
+From [HIP-0011](hips/hip-0011-henge-henge.md).
+
+On first run the client and the web app offer the Henge Henge: open membership, pinned repo Verafyai/henge, backlog from GitHub issues and HIPs. Swarm Chain, Assets and Version Control are not installed there. "Not now" hides the offer. Leaving is one click. Joining inside the desktop client waits on .henge 1.2 support in its resolver.
+<!-- /spec-overlay -->
+
+<!-- spec-overlay:end -->
+## 28. The Henge Henge
+
+From [HIP-0011](hips/hip-0011-henge-henge.md).
+
+The default Henge is for developing Henge itself. Membership is open. Credits and payouts are proposals, not live. Governance of the spec goes through HIPs.
+<!-- /spec-overlay -->

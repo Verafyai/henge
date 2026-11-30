@@ -17,7 +17,8 @@ code: [packages/henge-chain/src/testswarm.ts, packages/henge-chain/src/commands.
 `pnpm henge:testswarm` starts a whole Henge on one machine: a sequencer plus simulated members and
 agents, TEST tokens, the mock bond program and a deterministic mock model. You can add and remove
 members, bond and unbond, submit jobs, watch blocks and committees rotate, trigger cheats and see
-the fraud proof and slash land. The web view at `/chain` runs the same swarm in the browser.
+the fraud proof and slash land. The CLI is the Glyph's test harness and runs without an install.
+The web view at `/chain` runs the same swarm only after the Swarm Chain Glyph is added.
 
 ## Motivation
 
@@ -62,10 +63,18 @@ Every view says TEST. Tokens come from the faucet in `MockBondProgram`.
 
 - CLI, REPL, HTTP state server, `--blocks` CI mode: REAL. CI runs `pnpm henge:testswarm --blocks
   25 --quiet`.
-- Web view running the swarm in the tab: REAL.
+- Web view running the swarm in the tab: REAL after the Glyph is added. The page does not start a swarm before that.
 - Local model via Ollama: REAL code, untested in CI.
 - Members are simulated in one process: no networking.
 
 ## Open questions
 
 - Multi-process mode with real sockets between members.
+
+<!-- spec-overlay:end -->
+## 25. Test Swarm
+
+From [HIP-0008](hips/hip-0008-test-swarm.md).
+
+`pnpm henge:testswarm` runs the Glyph as a harness: simulated members, TEST tokens, a deterministic model, a REPL, and `--blocks` which replays the chain and fails on a mismatch. It does not install the Glyph into a Henge.
+<!-- /spec-overlay -->

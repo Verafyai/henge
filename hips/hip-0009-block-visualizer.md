@@ -52,7 +52,7 @@ New blocks animate in, slashes flash. `prefers-reduced-motion` turns animation o
 
 ## Implementation status
 
-- Everything above at `/chain` in the web app: REAL, driven by the real Test Swarm.
+- Everything above at `/chain` in the web app: REAL, driven by the real Test Swarm, only while the Swarm Chain Glyph is added. Otherwise the page is an install prompt.
 - Attaching to a CLI swarm with `?swarm=`: REAL.
 - Desktop client view: NOT DONE (planned).
 - Live mode against a real Henge's chain over the network: NOT DONE.
@@ -60,3 +60,11 @@ New blocks animate in, slashes flash. `prefers-reduced-motion` turns animation o
 ## Open questions
 
 - Which metrics matter most once a Henge is live?
+
+<!-- spec-overlay:end -->
+## 26. Block visualizer
+
+From [HIP-0009](hips/hip-0009-block-visualizer.md).
+
+`/chain` animates blocks, receipts and slashes, and respects reduced motion. It runs only after Swarm Chain is added. Otherwise the page is an install prompt.
+<!-- /spec-overlay -->

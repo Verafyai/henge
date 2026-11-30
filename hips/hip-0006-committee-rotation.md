@@ -67,3 +67,11 @@ Unchanged from HIP-0002. In live mode the checkpoint should carry the certificat
 
 - Should the committee size scale with total stake?
 - Penalties for committee members who don't vote.
+
+<!-- spec-overlay:end -->
+## 23. Committee rotation
+
+From [HIP-0006](hips/hip-0006-committee-rotation.md).
+
+Phase 2 draws 21 to 31 seats from bonded members, with an operator stake cap. Finality is one or two rounds of aggregated BLS signatures. The draw is an ed25519 signature used as a VRF, not RFC 9381. Leader rotation on the checkpoint is not built.
+<!-- /spec-overlay -->

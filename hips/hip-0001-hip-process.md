@@ -61,6 +61,10 @@ A Standards HIP can't go Final with `implementation` other than `real`. The lint
 
 ### 4. Numbering and files
 
+- HIP-00 (`hips/hip-0000-henge-master-spec.md`) is the original master spec. Its status is Living:
+  accepted as the baseline, and still the text later HIPs overlay. It is not renumbered. New HIPs
+  start at 0001 and go up. `pnpm spec:build` assembles the root `SPEC.md` from HIP-00 plus every
+  later HIP that is not Withdrawn.
 - File name: `hips/hip-NNNN-short-slug.md`. The number is four digits, assigned by a HIP editor
   when the Draft is merged. Numbers are never reused.
 - Front matter fields: `hip`, `title`, `status`, `type`, `created` (YYYY-MM-DD), `authors`,
