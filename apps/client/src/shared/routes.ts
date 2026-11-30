@@ -35,6 +35,8 @@ export type Route =
   | { name: 'henge-repo'; key: string }
   /** Henge settings: overview, channels, roles, members, the .henge file, a Glyph's Runes, moderation. */
   | { name: 'henge-settings'; key: string; section: HengeSettingsSection; glyph?: string; channel?: string }
+  /** Governance Glyph: leadership style, proposals, judiciary, constitution. */
+  | { name: 'henge-governance'; key: string }
   /** Join by link: paste, invite card, participation. From "+" or henge://add?url=. Never joins by itself. */
   | { name: 'add-henge'; url?: string }
   | { name: 'create-henge' }

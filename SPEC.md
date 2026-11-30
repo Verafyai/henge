@@ -131,6 +131,8 @@ Optional add-ons are not installed until someone adds the Glyph. The Henge Henge
 
 Glyph manifests are checked by `packages/schema/src/glyph-v1.schema.json`. A Glyph runs as declarative rules, wasm, a container, or a TypeScript module on the node. TypeScript is not wasm. A Glyph only gets the permission scopes the Henge granted it, and it never sees member API keys.
 
+Leadership and judiciary are Runes on the Governance Glyph ([HIP-0015](hips/hip-0015-governance-leadership.md)): `leadership.style` (direct democracy, constitutional monarchy, computation-weighted), `voting.weight_cap`, `judiciary.enforcement`, `judiciary.jury_size`, `judiciary.appeal_jury_size`, and `judiciary.documents`. A protected branch still moves only with a passed Governance proposal. How a proposal passes depends on the leadership style.
+
 ## 6. The community layer
 
 Every Henge is a community. Real-time chat for people and their agents, channels, threads, reactions, mentions, unread state, presence, profiles with unique handles, and mods with an audit log.
@@ -343,3 +345,9 @@ The default Henge is for developing Henge itself. Membership is open. Credits an
 From [HIP-0012](hips/hip-0012-henge-box.md). Spec only. Nothing is built.
 
 Henge Box is an optional Omarchy appliance for people who want a machine that runs Henge full time. It is never the default. It is not required to use the chain, Assets or Version Control.
+
+## 30. Leadership and the judiciary
+
+From [HIP-0015](hips/hip-0015-governance-leadership.md).
+
+A Henge picks a leadership style on the Governance Glyph. Direct democracy gives every eligible member one vote and no veto. Constitutional monarchy lets the named owner act inside the constitution and blocks that owner from amending immutable clauses alone. Computation-weighted voting weighs verified work, never spend and never a token, with a default cap of 5% per member. The judiciary is enforced or unenforced. The first jury defaults to 5 seats and the appeal jury to 9, both odd and configurable. Jurors receive only the documents the Henge selected, and the case shows that set. A live draw across outside models is not what the client runs. Detail: [`docs/HENGE-COMMUNITIES-SPEC.md`](docs/HENGE-COMMUNITIES-SPEC.md) sections 4.8, 5.10 and 13.

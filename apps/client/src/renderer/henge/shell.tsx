@@ -254,7 +254,7 @@ export function glyphLabel(use: string, catalog: Array<{ id: string; name: strin
 
 export function HengeColumn({ h, channelId, preview = false }: { h: LocalHenge; channelId?: string; preview?: boolean }) {
   const store = useCommunity();
-  const { go } = useNav();
+  const { go, route } = useNav();
   const ui = useUi();
   const catalog = useGlyphCatalog();
   const qc = useQueryClient();
@@ -376,8 +376,15 @@ export function HengeColumn({ h, channelId, preview = false }: { h: LocalHenge; 
           </div>
           {(h.henge.glyphs ?? []).map((g) => {
             const l = glyphLabel(g.use, catalog.data);
+            const gov = l.id === 'verafy/governance' && route.name === 'henge-governance' && route.key === h.key;
             return (
-              <button key={g.use} type="button" className="hg-ch" onClick={() => nav({ name: 'henge-settings', key: h.key, section: 'glyph', glyph: l.id })}>
+              <button
+                key={g.use}
+                type="button"
+                className="hg-ch"
+                aria-current={gov ? 'page' : undefined}
+                onClick={() => nav(l.id === 'verafy/governance' ? { name: 'henge-governance', key: h.key } : { name: 'henge-settings', key: h.key, section: 'glyph', glyph: l.id })}
+              >
                 <span className="hash" style={{ color: '#ff7a85' }}>
                   <GlyphIcon size={15} />
                 </span>

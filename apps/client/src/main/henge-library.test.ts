@@ -97,6 +97,19 @@ describe('creating and Glyphs', () => {
     expect(entry.runes?.['proposals.who_can_open']).toEqual(['maintainer']);
   });
 
+  it('an even jury size is refused and a leadership style change is a proposal, not a direct write', () => {
+    const r = lib.create(input);
+    if (!r.ok) throw new Error('create failed');
+    const even = lib.applyRunes({ key: r.henge.key, glyphId: 'verafy/governance', changes: { 'judiciary.jury_size': 4 } });
+    expect(even.ok).toBe(false);
+    if (!even.ok) expect(even.issues.map((i) => i.code)).toContain('rune_not_odd');
+    const style = lib.applyRunes({ key: r.henge.key, glyphId: 'verafy/governance', changes: { 'leadership.style': 'constitutional_monarchy' } });
+    if (!style.ok) throw new Error(JSON.stringify(style.issues));
+    expect(style.applied).toEqual([]);
+    expect(style.proposal).toEqual({ 'leadership.style': 'constitutional_monarchy' });
+    expect(lib.get(r.henge.key)!.henge.glyphs!.find((g) => g.use.startsWith('verafy/governance'))!.runes?.['leadership.style']).toBeUndefined();
+  });
+
   it('catalogs Swarm Chain, Asset Stream and Version Control as optional Glyphs, not the default set', () => {
     const glyphs = builtinGlyphs();
     const ids = glyphs.map((g) => g.id);

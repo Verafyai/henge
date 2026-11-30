@@ -1005,6 +1005,219 @@ textarea.hg-input {
   font-size: 13px;
   color: var(--hg-muted);
 }
+.hg-gov-scroll {
+  overflow: auto;
+  padding: 18px 22px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+.hg-gov-sub {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--hg-line);
+}
+.hg-gov-sub button {
+  background: none;
+  border: 0;
+  color: var(--hg-muted);
+  font-weight: 600;
+  padding: 8px 12px 10px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.hg-gov-sub button[aria-current='page'] {
+  color: var(--hg-ink);
+  border-bottom-color: var(--hg-brand);
+}
+.hg-style-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-top: 10px;
+  border: 1px solid var(--hg-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0e0f12;
+}
+.hg-style-tabs button {
+  background: transparent;
+  border: 0;
+  color: var(--hg-muted);
+  min-height: 44px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+}
+.hg-style-tabs button[aria-selected='true'],
+.hg-style-tabs button[aria-checked='true'] {
+  color: var(--hg-ink);
+  background: rgba(225, 29, 46, 0.16);
+  border-bottom-color: var(--hg-brand);
+}
+.hg-gov-lead {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: 16px 0 12px;
+}
+.hg-gov-lead h2 {
+  font-size: 22px;
+  margin: 0 0 6px;
+}
+.hg-gov-lead p,
+.hg-gov-card p {
+  margin: 0;
+  color: var(--hg-muted);
+  line-height: 1.45;
+}
+.hg-gov-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.hg-gov-card {
+  background: #0e0f12;
+  border: 1px solid var(--hg-line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.hg-gov-card h3 {
+  margin: 2px 0 6px;
+  font-size: 16px;
+}
+.hg-gov-kicker {
+  font-family: var(--hg-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hg-faint);
+}
+.hg-gov-tagline {
+  margin: 8px 0 6px;
+  font-weight: 700;
+}
+.hg-gov-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.hg-gov-proposal {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--hg-line);
+}
+.hg-gov-weights {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.hg-gov-weights li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hg-doc-list,
+.hg-clause-list,
+.hg-context-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.hg-doc-list li,
+.hg-context-list li {
+  border-top: 1px solid var(--hg-line);
+  padding: 10px 0;
+}
+.hg-doc-list label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.hg-context-list li,
+.hg-gov-case-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.hg-gov-case {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.hg-clause-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.hg-clause-list li {
+  padding: 10px 12px;
+  border: 1px solid var(--hg-line);
+  border-radius: 8px;
+}
+.hg-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--hg-line);
+  border-radius: 10px;
+  padding: 4px;
+}
+.hg-stepper button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--hg-raise);
+  color: inherit;
+  cursor: pointer;
+}
+.hg-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.hg-gov-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #1a120f;
+  border: 1px solid rgba(225, 29, 46, 0.35);
+}
+.hg-gov-foot {
+  margin: 0;
+  color: var(--hg-faint);
+  font-size: 12px;
+}
+@media (max-width: 1100px) {
+  .hg-gov-cards,
+  .hg-gov-case,
+  .hg-gov-row,
+  .hg-gov-proposal,
+  .hg-gov-lead {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+}
+@media (max-width: 860px) {
+  .hg-shell {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .hg-side,
+  .hg-members {
+    display: none;
+  }
+}
 .sr-only {
   position: absolute;
   width: 1px;

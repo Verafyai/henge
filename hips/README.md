@@ -24,3 +24,4 @@ parts real, some mock or not done), **mock** (a marked stub behind the real inte
 | [0012](hip-0012-henge-box.md) | Henge Box, an optional Omarchy appliance | Informational | Draft | spec-only |
 | [0013](hip-0013-asset-stream.md) | Asset Stream, optional streaming asset storage | Standards | Draft | partial |
 | [0014](hip-0014-decentralized-vcs.md) | Version Control, optional decentralized git | Standards | Draft | partial |
+| [0015](hip-0015-governance-leadership.md) | Leadership styles and judiciary options | Standards | Draft | partial |

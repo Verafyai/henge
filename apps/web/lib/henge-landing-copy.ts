@@ -194,7 +194,7 @@ export const glyphDirectory = {
       name: 'Governance Glyph',
       kind: 'governance',
       body: 'Proposals and votes; changes to the .henge file go through it as pull requests.',
-      runes: ['voting.method', 'voting.threshold', 'voting.quorum', 'voting.period_hours', 'voting.eligible', 'proposals.who_can_open'],
+      runes: ['voting.method', 'voting.threshold', 'voting.quorum', 'voting.period_hours', 'voting.eligible', 'proposals.who_can_open', 'leadership.style', 'judiciary.enforcement', 'judiciary.jury_size', 'judiciary.documents'],
     },
     { name: 'Treasury Glyph', kind: 'treasury', body: 'Shared credit pool and spend rules. Credits only, no token.', runes: ['unit', 'payout.per_accepted_task', 'spend.requires_vote_over'] },
     {

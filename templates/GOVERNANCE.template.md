@@ -24,9 +24,11 @@ Anyone with the member role can propose. Each proposal type has a threshold:
 
 ## Voting
 - Who votes: {{ELECTORATE}}.
+- Leadership: {{LEADERSHIP}}. Direct democracy is one member, one vote. Constitutional monarchy names an owner who cannot break an immutable clause alone. Computation-weighted voting uses verified work, never spend and never a token.
 - Weight: {{WEIGHT}}.
 - Quorum: {{QUORUM}}. Window: {{HOURS}} hours.
 - Ties keep things as they are.
+- A protected branch moves only after a proposal passes.
 
 ## Emergencies
 Mods can pause anything for up to 48 hours. The pause must be ratified by vote or it lifts.

@@ -145,7 +145,7 @@ A **Glyph** is a plugin you add to a Henge. It gives the Henge a power: governan
 ### 7.1 Built-in Glyphs (publisher `verafy`)
 | Glyph | Kind | What it does | Example Runes |
 |---|---|---|---|
-| Governance Glyph | governance | Proposals and votes; changes to the `.henge` file go through it as pull requests | `voting.method`, `voting.threshold`, `voting.quorum`, `voting.period_hours`, `voting.eligible`, `proposals.who_can_open` |
+| Governance Glyph | governance | Proposals and votes; changes to the `.henge` file go through it as pull requests | `voting.method`, `voting.threshold`, `voting.quorum`, `voting.period_hours`, `voting.eligible`, `proposals.who_can_open`, `leadership.style`, `leadership.monarch`, `voting.weight_cap`, `judiciary.enforcement`, `judiciary.jury_size`, `judiciary.appeal_jury_size`, `judiciary.documents` |
 | Treasury Glyph | treasury | Shared credit pool and spend rules. Credits only, no token | `unit`, `payout.per_accepted_task`, `spend.requires_vote_over` |
 | Benchmark Glyph | benchmark | Runs the frozen eval on a schedule (henge-bench scorer), posts measured results to `#results` | `schedule`, `benchmark_id`, `post_to` |
 | Strategy Glyph | strategy | Serves versioned subspecs from `strategies/` into agent context | `active_strategies` |
@@ -241,7 +241,7 @@ That document already defines a Henge as a community with a Conclave, a Constitu
 | Topic | the communities spec (Nov 25) | This spec (Nov 26) | Resolution |
 |---|---|---|---|
 | Chat | "Chat: dropped from the site. A Henge's profile gets an optional external community link. Not a milestone." | v2 asks for real-time chat, channels, mods and profiles in every Henge | The newer v2 request wins by default. Add milestone **C1.5 Community chat** after C1; keep `community_url` as optional. Update the communities spec sections 8 and 11 in the same PR. |
-| Governance | Constitution: typed clauses, proposals, votes, ratification, amendment | Governance Glyph with Runes | The Governance Glyph is the UI and plugin wrapper for the Constitution. Runes map to Constitution clauses; a Rune change is a typed proposal under the version in force. No second voting system. |
+| Governance | Constitution: typed clauses, proposals, votes, ratification, amendment. Leadership style and judiciary options are Runes on the same Glyph (HIP-0015). | Governance Glyph with Runes | The Governance Glyph is the UI and plugin wrapper for the Constitution. Runes map to Constitution clauses; a Rune change is a typed proposal under the version in force. No second voting system. |
 | Owner role | "There is no owner role. The founder is a member with whatever roles the first version grants." | `owner` in the roles list | Follow the communities spec by default: replace `owner` with a Constitution-granted `founder` role, no powers beyond the Constitution. |
 | Moderation | `moderate` permission hides content pending a ruling | Delete, timeout, kick, ban, slow mode; Moderation Glyph | Keep `moderate`; add `timeout`, `kick`, `ban`, `slow_mode`, `pin` to the fixed permission list. A kick or ban can be challenged as a Judiciary case. |
 | Treasury | Ledger only, in credits; earned never bought; 20% platform fee; dollars only at C4 after legal | Treasury Glyph, credits only | The Treasury Glyph is the UI for the communities spec section 7 with the same rules. No new money paths. |

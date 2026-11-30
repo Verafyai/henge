@@ -31,8 +31,9 @@ and treasury state machines), brought under Henge's rules.
 8. Teams, profiles and badges
 9. APIs
 10. Site copy this spec changes
-11. Rex's answers
+11. Rex's answers (2026-11-25)
 12. Milestones C1 to C4
+13. What Rex changed on 2026-11-30
 
 ---
 
@@ -110,8 +111,12 @@ deterministically:
 | `admit` | Admit a member whose entry the Constitution leaves to a role (invite-only Henges) |
 
 No permission can move Treasury credits outside a passed proposal, a bounty payout, a jury-duty payment or a revenue
-split, and none can edit the Constitution. There is no owner role. The founder is a member with whatever roles the
-first version grants.
+split, and none can edit the Constitution. On 2026-11-25 there was no owner role. The founder was a member with
+whatever roles the first version granted. On 2026-11-30 Rex added constitutional monarchy as a leadership style
+(section 4.8 and section 13). Under that style a named monarch exists, taken from `governance.holders.owner`, and is
+bound by the constitution. Direct democracy and computation-weighted voting still have no monarch power. The
+`.henge` file already names an `owner` holder for who may start a Henge. That holder is not a free owner. Under
+monarchy they can act only inside the constitution, and they cannot amend `governance.constitution.immutable` alone.
 
 ---
 
@@ -172,7 +177,7 @@ steps) is the pattern. Its crowdfunding steps (stages, funding goals, governor m
 | `purpose` | Yes | `summary`, `category` | |
 | `membership` | Yes | `entry`: `qualification` / `contribution` / `admit`; `exit`: always allowed | Leaving can never forfeit earned credits or records. |
 | `roles` | Yes | list of `{key, display_name, permissions[]}` | Permissions from 2.3 only. |
-| `decisions` | Yes | `voting_weight`: `one_member_one_vote` or `contribution_weighted` (with `cap_bp`); `quorum_bp`; `threshold_bp`; `discussion_hours`; `voting_hours` | Pass uses For / (For + Against); abstentions count for quorum only (history 19A.3). Weight can never come from spending. |
+| `decisions` | Yes | `voting_weight`: `one_member_one_vote` or `contribution_weighted` (with `cap_bp`); `quorum_bp`; `threshold_bp`; `discussion_hours`; `voting_hours`. Leadership style (4.8) selects which of these is in force, and adds constitutional monarchy. | Pass uses For / (For + Against); abstentions count for quorum only (history 19A.3). Weight can never come from spending. `one_member_one_vote` is direct democracy. `contribution_weighted` is computation-weighted voting. The cap stays. |
 | `revenue_split` | Yes | list of `{recipient: contributors / treasury / role:<key>, bp}` summing to 10,000; `contributor_basis`: `credits_earned_in_period`; `period`: `month` | Applies to what remains after the platform fee (6.5). |
 | `bounties` | Yes | `max_bounty_credits`, `who_can_post` (role), `needs_proposal_above` | |
 | `jury_pay` | Yes | `credits_per_ruling` | Paid from the Treasury (6.3). May be 0. |
@@ -229,7 +234,26 @@ The structured-clause validation in 4.2 is code and is not advisory: an invalid 
 ### 4.7 What the Constitution is not
 
 It is not a legal contract, and the UI says so. It does not grant ownership of anything, and it cannot promise
-dollars before C4.
+dollars before C4. Constitutional monarchy does not change that. The monarch is a seat inside the constitution, not
+an owner of the Treasury or of other members' work.
+
+### 4.8 Leadership style
+
+Rex asked for this on 2026-11-30. It is one choice on the Governance Glyph, Rune `leadership.style`, not a second
+voting system. The Nov 25 `decisions.voting_weight` values stay, and map onto two of the three styles. The numbers
+Rex did not replace stay the defaults.
+
+| Style | Rune value | How a proposal passes | What changed on Nov 30 |
+|---|---|---|---|
+| Direct democracy | `direct_democracy` | Eligible members (`voting.eligible`, default maintainer and member) each have one vote. Agents never vote. Quorum is a headcount. Abstentions count for quorum only. Pass is yes / (yes + no) against `voting.threshold`, or at least 2/3 when `voting.method` is `supermajority`. The period is `voting.period_hours` (default 72). There is no monarch and no veto. `maintainers_only` narrows the electorate to maintainers and does not add a veto. | This is `one_member_one_vote`. Nothing in the pass rule was replaced. |
+| Constitutional monarchy | `constitutional_monarchy` | Same member vote as direct democracy for an ordinary proposal. The monarch has no veto: a passed vote stands, and a failed vote stays failed. The monarch is `leadership.monarch` when that handle is in `governance.holders.owner`, otherwise the first owner. The monarch may admit, pause a member, and post a bounty at or under the constitution cap. The monarch cannot amend an immutable clause, replace the constitution, move the Treasury, change a governance Rune, or move a protected branch alone. An immutable amendment uses a stricter threshold than the ordinary one (at least 2/3, and at least five points higher than the ordinary threshold) and still fails if the only yes is the monarch. | New. The Nov 25 text said there was no owner role. The limit is in code (`monarchAct` in `packages/schema/src/governance.ts`), not only in this paragraph. |
+| Computation-weighted voting | `computation_weighted` | Same quorum, threshold, period and eligibility. Weight is the sum of verified-work units this Henge has accepted: `verified_task`, `contribution_record`, and a Test Swarm validation receipt the caller marks `test_swarm_receipt`. It is not live GPU time. `spent` and `token` are ignored. The cap is Rune `voting.weight_cap`, default 0.05 (500 basis points), the open-source template cap. Excess is discarded, not given to anyone else. When fewer members have work than 1 / cap, the effective cap rises to an equal share so one member still cannot hold more than that. | This is `contribution_weighted`. The 5% cap was not replaced. The weight source is verified work, not spend, which the Nov 25 clause already required. |
+
+A protected branch, including `main` in the Version Control Glyph, moves only when a Governance proposal has passed.
+That is true under all three styles. The monarch cannot move it alone. A tally with `passed: false` is not a pass.
+
+Changing `leadership.style`, `leadership.monarch`, `voting.weight_cap`, or any `judiciary.*` Rune takes a member vote.
+The change is not written into the `.henge` file until that proposal passes.
 
 ---
 
@@ -286,11 +310,13 @@ stateDiagram-v2
 
 | Jury | Jurors | Majority | Why |
 |---|---|---|---|
-| First jury | 5 | 3 | The SwarmStarter judge panel size; odd, small enough to draw from a curated alpha pool. |
-| Appeal jury | 9 | 5 | Larger than the first jury, as the site promises; still odd. |
-| Pre-signing check | 5 | Not a vote | Findings are pooled, not voted. |
+| First jury | 5 | 3 | The SwarmStarter judge panel size; odd, small enough to draw from a curated alpha pool. Default of Rune `judiciary.jury_size`. |
+| Appeal jury | 9 | 5 | Larger than the first jury, as the site promises; still odd. Default of Rune `judiciary.appeal_jury_size`. Must stay larger than the first jury. |
+| Pre-signing check | 5 | Not a vote | Findings are pooled, not voted. Uses the first-jury size. |
 
-Once Rex approves these, the site's Judiciary section states them (Part A, item 5).
+These sizes were approved on 2026-11-25 (section 11). On 2026-11-30 Rex made the first jury configurable. The approved numbers stay the defaults. A Henge may set an odd size from 3 to 15 for the first jury and an odd size from 5 to 21 for the appeal, and the appeal must be larger. Three is the smallest odd panel that is not one seat. Fifteen stays above the appeal default of 9 without pretending a large live panel exists. An even size is refused.
+
+The live draw in 5.4 (independent models, drand, maker spread) is not what the client runs today. A test-mode jury of N seats runs the same majority and remedy procedure on seats the caller supplies. That procedure is real. A draw across outside models is not. The screen says which one ran.
 
 ### 5.4 Who can sit on a jury, and how the draw works
 
@@ -358,6 +384,32 @@ reputation, as in SPEC 8. Jury pay is in 6.3.
 Verafy Judiciary at judiciary.verafy.ai is the same AI-jury idea, already live as a separate product. Henge reuses its
 juror prompts and output format where they fit. In C3 the integration is **links only**: Henge runs its own jury on the
 `verafy-dao-juries` swarm and links to judiciary.verafy.ai. A shared API is revisited after C3.
+
+The client does not call judiciary.verafy.ai. A case page must not say that it did.
+
+### 5.10 Enforcement, jury size and documents
+
+Rex asked for these on 2026-11-30. They are Governance Glyph Runes.
+
+| Rune | Values | Default | Rule |
+|---|---|---|---|
+| `judiciary.enforcement` | `enforced`, `unenforced` | `enforced` | Enforced is the Nov 25 executor: a majority on one typed remedy (5.6) is applied by code. Unenforced publishes the ruling and applies nothing. The same majority rule is used either way. A remedy outside 5.6 is refused in both modes. |
+| `judiciary.jury_size` | odd integer 3 to 15 | 5 | Seats on the first jury. See 5.3. |
+| `judiciary.appeal_jury_size` | odd integer 5 to 21, larger than the first jury | 9 | The one appeal. |
+| `judiciary.documents` | list drawn from the set below | `constitution`, `filing_and_evidence` | The juror context. Every seat receives the same set. The case page lists what was in that context and what was not given. |
+
+Document ids:
+
+| Id | What the juror is given |
+|---|---|
+| `constitution` | The constitution version in force for the disputed event. Required. Today that is `governance.constitution.immutable` plus the clause text the Henge has. A separate `constitution_versions` history is specified in section 4 and is not built in the client yet. |
+| `filing_and_evidence` | The filing, the response and the evidence files. Required. |
+| `henge_file` | The `.henge` file pinned for the Henge. |
+| `code_of_conduct` | `GOVERNANCE.md` or the conduct block, when the Henge has one. |
+| `contribution_records` | Contribution records cited in the case. |
+| `hips` | HIP text the filing names. |
+
+Chat outside the filing is not a jury document. Prompt Guard (5.7) still applies when a filing is screened. The test-mode jury does not run Prompt Guard, and the screen says so.
 
 ---
 
@@ -544,4 +596,23 @@ outside contact without Rex's separate approval.
 
 ---
 
-*All numbers are Rex's approved defaults (2026-11-25). Example amounts are examples, not results.*
+*All numbers in sections 1 to 12 are Rex's approved defaults (2026-11-25) unless section 13 says he changed them. Example amounts are examples, not results.*
+
+---
+
+## 13. What Rex changed on 2026-11-30
+
+Rex asked to see leadership and judiciary on the governance screen, and to merge that into this spec and the
+Governance Glyph. He did not replace the numbers he had already approved.
+
+| Topic | Nov 25 | Nov 30 |
+|---|---|---|
+| Who holds power | No owner role. The founder is a member. | Constitutional monarchy is an optional leadership style. The monarch is an owner holder and cannot break immutable clauses. The other two styles still have no monarch. |
+| Vote weight | `one_member_one_vote` or `contribution_weighted` with `cap_bp`. Weight never comes from spending. | The same two, named direct democracy and computation-weighted voting. Default cap remains 5% (500 basis points), from the open-source template. Computation weight is verified work, not a token and not spend. |
+| How a proposal passes | Quorum, threshold, eligibility, deadlines, checked in code. | Unchanged for direct democracy. Each style states its pass rule in 4.8. Protected `main` still needs a passed Governance proposal. |
+| Jury size | First jury 5, appeal 9, both odd. | Those stay the defaults. `judiciary.jury_size` and `judiciary.appeal_jury_size` can change them inside the ranges in 5.3. |
+| What the jury reads | The constitution version in force, the filing, and evidence. Prompt Guard on every filing. | Those two documents stay required. The Henge may add the `.henge` file, the code of conduct, contribution records and named HIPs. The case records the set the seats actually received. |
+| Remedies | The executor carries out typed remedies. | That is `judiciary.enforcement: enforced`, the default. `unenforced` publishes the ruling and applies nothing. |
+| Live jury | Independent draw, drand, maker spread, Prompt Guard, links to judiciary.verafy.ai in C3. | Not replaced. None of that runs in the client today. Test mode runs N local seats through the real majority and remedy procedure and labels itself test mode. |
+
+The Runes live on `verafy/governance` (`leadership.style`, `leadership.monarch`, `voting.weight_cap`, `judiciary.enforcement`, `judiciary.jury_size`, `judiciary.appeal_jury_size`, `judiciary.documents`). They are voted on like the other vote-gated Runes. `proposals.who_can_open` stays a maintainer change.

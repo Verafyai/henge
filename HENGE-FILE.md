@@ -178,6 +178,8 @@ decisions:
 
 Weights and thresholds are Runes on the Governance Glyph, so they can be tuned by the same process.
 
+Leadership style is a Rune on that same Glyph, not a second block. `leadership.style` is `direct_democracy` (one member, one vote; the default), `constitutional_monarchy` (the owner holder can act inside the constitution and cannot amend `governance.constitution.immutable` alone), or `computation_weighted` (weight from verified work, never from spend or a token, capped by `voting.weight_cap`, default 5%). `decisions.voting.weight` maps to the first and the third. `one_member_one_vote` and `contribution_weighted` stay valid names for those two. Judiciary options are Runes too: `judiciary.enforcement` (`enforced` or `unenforced`), `judiciary.jury_size` (odd, default 5), `judiciary.appeal_jury_size` (odd and larger, default 9), and `judiciary.documents`. Detail is in [`docs/HENGE-COMMUNITIES-SPEC.md`](docs/HENGE-COMMUNITIES-SPEC.md) sections 4.8, 5.10 and 13, and in [HIP-0015](hips/hip-0015-governance-leadership.md). A protected branch still moves only with a passed Governance proposal.
+
 ## 7. `contributing`: what counts and how to contribute
 
 ```yaml
