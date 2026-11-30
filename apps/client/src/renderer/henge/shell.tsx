@@ -240,6 +240,10 @@ export function channelIcon(c: Pick<Channel, 'type'>) {
   return c.type === 'announcement' ? <span className="hash" style={{ fontSize: 13 }}>&#9776;</span> : <span className="hash">#</span>;
 }
 
+export function glyphInstalled(h: LocalHenge, id: string): boolean {
+  return (h.henge.glyphs ?? []).some((g) => parseGlyphUse(g.use)?.id === id);
+}
+
 export function glyphLabel(use: string, catalog: Array<{ id: string; name: string }> | undefined): { id: string; name: string } {
   const p = parseGlyphUse(use);
   const id = p?.id ?? use;
@@ -381,6 +385,21 @@ export function HengeColumn({ h, channelId, preview = false }: { h: LocalHenge; 
               </button>
             );
           })}
+          {glyphInstalled(h, 'verafy/swarm-chain') && (
+            <button type="button" className="hg-ch" onClick={() => nav({ name: 'henge-chain', key: h.key })}>
+              Chain
+            </button>
+          )}
+          {glyphInstalled(h, 'verafy/assets') && (
+            <button type="button" className="hg-ch" onClick={() => nav({ name: 'henge-assets', key: h.key })}>
+              Assets
+            </button>
+          )}
+          {glyphInstalled(h, 'verafy/decentralized-vcs') && (
+            <button type="button" className="hg-ch" onClick={() => nav({ name: 'henge-repo', key: h.key })}>
+              Repo
+            </button>
+          )}
           {!(h.henge.glyphs ?? []).length && <p className="hg-faint" style={{ fontSize: 12.5, padding: '2px 16px' }}>No Glyphs yet. Inscribe a Glyph to give this Henge a power.</p>}
         </div>
       </div>

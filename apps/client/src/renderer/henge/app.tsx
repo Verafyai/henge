@@ -14,6 +14,7 @@ import { ChannelView, ThreadPanel } from './chat';
 import { CreateHengePage } from './create';
 import { CommunityProvider, createCommunityStore, prefs, UiProvider, useCommunity, useCommunitySync, useLocalHenges, useUi } from './data';
 import { AddGlyphModal } from './glyphs';
+import { AssetsView, ChainView, RepoView } from './glyph-views';
 import { EmptyState, HomeFrame, UserSettings, YourHenges } from './home';
 import { AddHengePage } from './join';
 import { ProfileSetup, SignInScreen } from './onboarding';
@@ -81,6 +82,15 @@ function Routes() {
       return henges.isSuccess && henges.data.length === 0 ? <Frame main={<EmptyState />} /> : <HomeFrame title="Your Henges"><YourHenges /></HomeFrame>;
     case 'henge':
       return <HengeView key={route.key} hengeKey={route.key} channel={route.channel} />;
+    case 'henge-chain':
+    case 'henge-assets':
+    case 'henge-repo': {
+      const h = henges.data?.find((x) => x.key === route.key);
+      if (!h) return null;
+      if (route.name === 'henge-chain') return <ChainView h={h} />;
+      if (route.name === 'henge-assets') return <AssetsView h={h} />;
+      return <RepoView h={h} />;
+    }
     case 'henge-settings': {
       const h = henges.data?.find((x) => x.key === route.key);
       return h ? <HengeSettings h={h} section={route.section} glyph={route.glyph} channel={route.channel} /> : null;

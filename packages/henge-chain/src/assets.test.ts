@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { testKeys } from './crypto';
+import { EcashWallet, Federation } from './ecash';
 import { atRestKey } from './private';
 import {
   AssetNode,
@@ -72,7 +73,10 @@ describe('Assets Glyph test store', () => {
     a.node.seedTo(seed, hash);
     expect(seed.label).toMatch(/MOCK/);
     expect(seed.get(hash)?.length).toBeGreaterThan(0);
-    expect(assetStreamStatus().s3).toBe('MOCK');
+    expect(assetStreamStatus().s3).toBe('REAL');
+    expect(assetStreamStatus().s3Browser).toBe('MOCK');
+    expect(assetStreamStatus().p2p).toBe('NOT DONE');
+    expect(assetStreamStatus().c2pa).toBe('NOT DONE');
   });
 
   it('refuses a pack of a pulled asset and stops serving its chunks', () => {
@@ -104,5 +108,23 @@ describe('Assets Glyph test store', () => {
     expect(node.storedCiphertext(manifest.chunks[0]!)).toBe(true);
     expect(node.readRange(manifestHash, 0, texture.length, key)).toEqual(texture);
     expect(node.verify(manifestHash, key)).toBe(true);
+  });
+
+  it('pays a pin fee in ecash and refuses a second spend of the same notes', () => {
+    const { keys, node } = importer();
+    const { manifest } = node.importFile('textures/stone.raw', fixtureTexture(), {
+      license: { spdx: 'CC-BY-4.0', attribution: 'fixture' },
+      provenance: { kind: 'human', authors: [keys.pubkey], modelIdHash: null, weightsHash: null, promptHash: null, seedHash: null },
+      secretKey: keys.secretKey,
+      pubkey: keys.pubkey,
+    });
+    const hash = manifest.chunks[0]!;
+    const fed = new Federation(3, 2, [1, 2, 4, 8]);
+    const payer = new EcashWallet(fed);
+    payer.mint(8);
+    const notes = node.pinPaid('member-1', hash, payer, fed, 3);
+    expect(node.pinnedBy(hash)).toEqual(['member-1']);
+    expect(notes.reduce((s, n) => s + n.denom, 0)).toBe(3);
+    expect(() => fed.redeem(notes)).toThrow(/already spent/);
   });
 });

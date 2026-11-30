@@ -69,7 +69,7 @@ export function AssetsScreen() {
       <div className="cx-wrap">
         <p className="cx-kicker">// ASSETS <span className="cx-test">TEST</span></p>
         <h1>Assets</h1>
-        <p className="cx-muted">Fixture files only. Chunks are content-addressed. The S3 seed is a mock in this process. No real files leave the tab.</p>
+        <p className="cx-muted">Fixture files only. Chunks are content-addressed. This tab keeps bytes in memory. A local S3 seed is tested in Node, not in this tab. No real files leave the tab.</p>
         <div className="cx-row">
           <button
             type="button"

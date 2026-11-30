@@ -11,9 +11,27 @@
  * Test Swarm view in the Henge web app can attach to it (/chain?swarm=http://127.0.0.1:8790).
  * Test tokens only. Nothing touches Solana or any real funds.
  */
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
 import { ollamaModel, replay, runCommand, TestSwarm, type PrivacyLevel } from '../src/index';
+import { installOptionalGlyph, SWARM_CHAIN_GLYPH, swarmChainInstalled } from '../src/swarm-chain-glyph';
+
+/** Read the Henge Henge file and install Swarm Chain in memory. `chain.enabled` is left as written. */
+export function installSwarmChainForHarness(text: string): { id: string; enabled: boolean; installed: boolean; uses: string[] } {
+  const doc = parse(text) as { id?: string; chain?: { enabled?: boolean }; glyphs?: { use: string }[] };
+  const next = installOptionalGlyph(doc, SWARM_CHAIN_GLYPH, ['chain:read', 'chain:submit', 'chain:bond', 'chain:validate']);
+  const uses = (next.doc.glyphs ?? []).map((g) => g.use);
+  if (!swarmChainInstalled(uses)) throw new Error('Swarm Chain glyph install failed');
+  if (doc.chain?.enabled === false && next.doc.chain?.enabled !== false) throw new Error('glyph install must not set chain.enabled');
+  return { id: String(doc.id ?? ''), enabled: next.doc.chain?.enabled === true, installed: next.installed, uses };
+}
+
+const hengeFile = fileURLToPath(new URL('../../../henges/henge-henge.henge.yaml', import.meta.url));
+const installed = installSwarmChainForHarness(readFileSync(hengeFile, 'utf8'));
+console.log(`glyph: ${installed.installed ? 'installed' : 'already present'} ${SWARM_CHAIN_GLYPH} on ${installed.id}; chain.enabled ${installed.enabled}. The Henge Henge file on disk is unchanged.`);
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);

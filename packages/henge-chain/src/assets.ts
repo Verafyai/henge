@@ -3,11 +3,15 @@
  *
  * REAL: content-defined chunks (BLAKE3), range reads, signed manifests, license and
  * provenance hashes, locks, review states, packs, takedown, git pointer files, pin by hash.
- * MOCK: S3-compatible seed (`MockS3Seed`). No network.
- * NOT DONE: libp2p bitswap, C2PA ingest, license-graph solver, engine previews.
+ * REAL: local S3-compatible seed (`S3Client` against `startLocalS3`, SigV4, no stored secrets).
+ * MOCK: `MockS3Seed` for the in-browser preview. No socket.
+ * REAL: license-graph derivation check on a fixed SPDX table. Full SPDX expressions are NOT DONE.
+ * REAL: ecash payment for a pin when a Federation is passed in.
+ * NOT DONE: libp2p bitswap, C2PA ingest.
  */
 import { blake3 } from '@noble/hashes/blake3.js';
 import { signBody, verifyBody } from './crypto';
+import type { EcashWallet, Federation, Note } from './ecash';
 import { bytesToHex, canonicalJson, hexToBytes, sha256Hex, utf8 } from './hash';
 import { decryptAtRest, encryptAtRest } from './private';
 
@@ -138,6 +142,7 @@ export class AssetNode {
   private locks = new Map<string, AssetLock>();
   private packs = new Map<string, string[]>();
   private pins = new Map<string, Set<string>>();
+  private paidPins = new Set<string>();
   readonly pulled = new Set<string>();
 
   constructor(id: string) {
@@ -222,10 +227,23 @@ export class AssetNode {
   }
 
   pin(memberId: string, hash: string): void {
-    if (!this.chunks.has(hash)) throw new Error('nothing to pin');
+    if (!this.chunks.has(hash) && !this.paidPins.has(hash)) throw new Error('nothing to pin');
     const set = this.pins.get(hash) ?? new Set<string>();
     set.add(memberId);
     this.pins.set(hash, set);
+  }
+
+  /**
+   * Pay a pin fee in ecash notes, then pin. The notes are redeemed (burned) by the federation.
+   * A second spend of the same notes throws. Test tokens only.
+   */
+  pinPaid(memberId: string, hash: string, payer: EcashWallet, fed: Federation, amount: number): Note[] {
+    if (!this.chunks.has(hash)) throw new Error('nothing to pin');
+    const notes = payer.pay(amount);
+    fed.redeem(notes);
+    this.paidPins.add(hash);
+    this.pin(memberId, hash);
+    return notes;
   }
 
   pinnedBy(hash: string): string[] {
@@ -351,12 +369,16 @@ export function fixtureGenerated(): { bytes: Uint8Array; provenance: AssetProven
   };
 }
 
-export function assetStreamStatus(): { state: 'REAL'; s3: 'MOCK'; p2p: 'NOT DONE'; storesBytes: true; note: string } {
+export function assetStreamStatus(): { state: 'REAL'; s3: 'REAL'; s3Browser: 'MOCK'; p2p: 'NOT DONE'; c2pa: 'NOT DONE'; licenseGraph: 'REAL'; pinPayment: 'REAL'; storesBytes: true; note: string } {
   return {
     state: 'REAL',
-    s3: 'MOCK',
+    s3: 'REAL',
+    s3Browser: 'MOCK',
     p2p: 'NOT DONE',
+    c2pa: 'NOT DONE',
+    licenseGraph: 'REAL',
+    pinPayment: 'REAL',
     storesBytes: true,
-    note: 'Test-mode chunk store is real. S3 seed is MOCK. libp2p transfer, C2PA and the license graph are NOT DONE.',
+    note: 'Local SigV4 S3 seed is tested in Node. The browser preview still uses MockS3Seed. libp2p and C2PA are NOT DONE. The license graph is a fixed SPDX table, not full SPDX expressions.',
   };
 }

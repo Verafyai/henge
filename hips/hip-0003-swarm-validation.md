@@ -78,7 +78,10 @@ full epoch loses `downtime_reputation_penalty` (test default 10). Downtime never
 - Receipts, assignment, spot checks, attestations, both fraud proof kinds, slashing with reporter
   reward and burn, one-shot evidence, liveness reputation: REAL, tested.
 - Deterministic mock model: REAL. Local Ollama adapter with fixed seed: REAL code, not covered by
-  CI because CI has no model. Escalation to a second validator: NOT DONE.
+  CI because CI has no model.
+- Second validator for a non-deterministic model: REAL in test mode. If one validator's two reruns
+  disagree, a second validator reruns. A slash happens only when that second pair agrees with
+  itself and disagrees with the receipt. Two noisy validators do not slash.
 
 ## Open questions
 
@@ -90,5 +93,5 @@ full epoch loses `downtime_reputation_penalty` (test default 10). Downtime never
 
 From [HIP-0003](hips/hip-0003-swarm-validation.md).
 
-Spot-check reruns use a fixed seed. A faked receipt and a sequencer double-sign are fraud proofs. The reporter is paid part of the slash. Liveness is reputation. A second validator for non-deterministic models is not built.
+Spot-check reruns use a fixed seed. A faked receipt and a sequencer double-sign are fraud proofs. The reporter is paid part of the slash. Liveness is reputation. A non-deterministic model escalates to a second validator in test mode. One noisy rerun does not slash.
 <!-- /spec-overlay -->

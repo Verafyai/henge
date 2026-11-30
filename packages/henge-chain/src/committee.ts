@@ -5,6 +5,7 @@
  * and 60% finalize).
  */
 import { aggregateSigs, blsVote, verifyAggregateVote } from './crypto';
+import { sha256Hex } from './hash';
 import type { ChainState, Digest, FinalityCert, MemberId, MemberState } from './types';
 
 export const COMMITTEE_MIN = 21;
@@ -48,6 +49,18 @@ export function drawCommittee(state: ChainState, epoch: number): MemberId[] {
 
 export function clampSize(n: number): number {
   return Math.max(COMMITTEE_MIN, Math.min(COMMITTEE_MAX, n));
+}
+
+/**
+ * Block proposer for this height. The seat is `H(epochSeed | leader | height) mod |committee|`.
+ * The committee and seed are the ones in force at the start of the block, before an epoch edge.
+ * An empty committee means phase 1: the single sequencer still proposes. View change, when the
+ * scheduled leader is offline, is not built: the scheduled seat signs.
+ */
+export function scheduledLeader(committee: readonly MemberId[], epochSeed: string, height: number): MemberId | null {
+  if (committee.length === 0) return null;
+  const n = Number.parseInt(sha256Hex(`${epochSeed}|leader|${height}`).slice(0, 8), 16);
+  return committee[n % committee.length] ?? null;
 }
 
 function stakeBps(state: ChainState, committee: MemberId[], signers: MemberId[]): number {

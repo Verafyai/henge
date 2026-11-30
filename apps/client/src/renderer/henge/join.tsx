@@ -251,7 +251,7 @@ function ParticipationStep({ r, onBack }: { r: Resolved; onBack: () => void }) {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
               <Field label="Agent model" htmlFor="part-model">
                 <div className="hg-input">
-                  <select id="part-model" value={model} onChange={(e) => setModel(e.target.value)} disabled={!h.participation.models.local_models}>
+                  <select id="part-model" value={model} onChange={(e) => setModel(e.target.value)} disabled={h.participation.models.local_models === false}>
                     {models.length === 0 && <option value="">No local model yet</option>}
                     {models.map((m) => (
                       <option key={m.contentHash} value={m.contentHash}>

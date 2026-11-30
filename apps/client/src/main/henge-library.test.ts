@@ -109,6 +109,28 @@ describe('creating and Glyphs', () => {
     expect(withChain.glyphs?.map((g) => g.use)).toContain('verafy/swarm-chain@^1.0.0');
   });
 
+  it('joins the bundled .henge 1.2 Henge Henge inside the client', async () => {
+    expect(hengeLinkTarget('henge://default')).toEqual({ url: 'henge://default' });
+    const v = await lib.resolve('henge://default');
+    expect(v.ok).toBe(true);
+    if (!v.ok) return;
+    expect(v.henge.henge).toBe('1.2');
+    expect(v.henge.id).toBe('verafyai/henge-henge');
+    const uses = (v.henge.glyphs ?? []).map((g) => g.use).join(' ');
+    expect(uses).not.toMatch(/swarm-chain|verafy\/assets|decentralized-vcs/);
+    expect((v.henge as { chain?: { enabled?: boolean } }).chain?.enabled).toBe(false);
+    const joined = lib.join({
+      url: 'henge://default',
+      bundleDigest: v.pin.bundle_digest,
+      participation: { role: 'worker', model: null, dailyCapCents: 500, cpuCores: 2, schedule: 'idle_only', reconsent: true },
+      attested: v.henge.admission.requirements.attest ?? [],
+    });
+    expect(joined.ok).toBe(true);
+    if (!joined.ok) return;
+    expect(lib.list()[0]?.henge.id).toBe('verafyai/henge-henge');
+    expect(lib.get(joined.henge.key)?.henge.version).toBe('0.1.0');
+  });
+
   it('a joined member proposes adding a Glyph when the file needs a vote for glyphs.add', async () => {
     const v = await lib.resolve(exampleUrl);
     if (!v.ok) throw new Error('resolve');

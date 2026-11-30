@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { feldmanDkg, jointSecretFromShares, publicKeyFromShares, verifyFeldmanShare } from './dkg';
 import { EcashWallet, Federation, splitAmount } from './ecash';
 
 const DENOMS = [1, 2, 4, 8, 16, 32, 64];
@@ -40,6 +41,20 @@ describe('federated ecash rail (HIP-0005)', () => {
     for (const n of w.notes) expect(fed.verifyNote(n)).toBe(true);
     fed.setOnline(3, false);
     expect(() => w.mint(1)).toThrow(/guardians online/);
+  });
+
+  it('deals the mint key with Feldman DKG and does not store the joint secret', () => {
+    const dealt = feldmanDkg(5, 3);
+    const shares = [...dealt.shares.entries()].map(([index, share]) => ({ index, share }));
+    expect(publicKeyFromShares(shares)).toBe(dealt.publicKey);
+    expect(verifyFeldmanShare(shares[0]!.index, shares[0]!.share + 9n, [dealt.publicKey])).toBe(false);
+    const fed = new Federation(5, 3, DENOMS);
+    const rows = fed.guardians.map((g) => ({ index: g.index, share: g.shares.get(1)! }));
+    expect(publicKeyFromShares(rows)).toBe(fed.mintKeys.get(1));
+    const secret = jointSecretFromShares(rows).toString(16);
+    const stored = JSON.stringify(fed.guardians.map((g) => g.shares.get(1)!.toString(16)));
+    expect(stored.includes(secret)).toBe(false);
+    for (const row of rows) expect(row.share.toString(16)).not.toBe(secret);
   });
 
   it('rejects a forged note', () => {

@@ -44,9 +44,9 @@ are not real. In live mode the panel adds the Solana wallet, deposit and claim.
 ## Implementation status
 
 - Web panel at `/chain` reading the real local chain in test mode: REAL, and only after the Swarm Chain Glyph is added. With the Glyph absent, `/chain` shows an install prompt and does not run a chain.
-- Bond and Unbond buttons: REAL (signed txs). The `withdraw` tx is REAL and tested, but has no
-  button yet: NOT DONE in the UI.
-- Desktop client panel: NOT DONE (planned).
+- Bond, Unbond and Withdraw buttons: REAL on the web chain view and the desktop chain view. Each
+  sends a signed tx. Withdraw moves matured unbonding stake and the free TEST balance.
+- Desktop chain view: REAL after the Glyph is added. It is not in the nav before that.
 - Live mode wallet, deposit and claim: NOT DONE.
 
 ## Open questions
@@ -58,5 +58,5 @@ are not real. In live mode the panel adds the Solana wallet, deposit and claim.
 
 From [HIP-0007](hips/hip-0007-bonding-ui.md).
 
-The bond, stake and validate panel reads the real local chain, and only after Swarm Chain is added. Withdraw has a transaction and no button yet. The desktop panel is not built.
+The bond, stake and validate panel reads the real local chain, and only after Swarm Chain is added. Bond, Unbond and Withdraw are buttons on the web chain view and on the desktop chain view. Live-mode wallets are not built.
 <!-- /spec-overlay -->

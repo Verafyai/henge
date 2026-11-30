@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AssetNode, fixtureTexture } from './assets';
 import { testKeys } from './crypto';
 import { atRestKey } from './private';
+import { NoteDoc } from './crdt';
 import { Repo, vcsStatus } from './vcs';
 
 function actor(name: string) {
@@ -64,7 +65,10 @@ describe('Version Control Glyph test repo', () => {
     expect(b.repo.hasObject(commit.hash)).toBe(true);
     expect(b.repo.verifyCommit(commit.hash, a.keys.pubkey)).toBe(true);
     expect(b.repo.head()).toBe(commit.hash);
-    expect(vcsStatus().crdt).toBe('NOT DONE');
+    expect(vcsStatus().crdt).toBe('REAL');
+    expect(vcsStatus().forgePush).toBe('REAL');
+    expect(vcsStatus().libp2p).toBe('NOT DONE');
+    expect(vcsStatus().ssh).toBe('REAL');
     expect(a.repo.githubRemote).toContain('github.com');
   });
 
@@ -102,5 +106,43 @@ describe('Version Control Glyph test repo', () => {
       atRestKey: key,
     });
     expect(a.repo.verifyCommit(commit.hash, a.keys.pubkey, key)).toBe(true);
+  });
+
+  it('pushes to another member and still refuses protected main without a proposal', () => {
+    const a = actor('member-1');
+    const b = actor('member-2');
+    const calls: string[] = [];
+    const orig = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      calls.push(String(input));
+      throw new Error('network');
+    }) as typeof fetch;
+    try {
+      const blob = a.repo.putBlob(new TextEncoder().encode('pushed\n'));
+      const commit = a.repo.commit({ files: [{ path: 'README.md', blob }], message: 'push', secretKey: a.keys.secretKey, pubkey: a.keys.pubkey });
+      a.repo.moveRef({ ref: 'refs/heads/main', commit: commit.hash, secretKey: a.keys.secretKey, pubkey: a.keys.pubkey, decision: { proposal: 'prop-push', passed: true } });
+      expect(() => a.repo.pushTo(b.repo, 'refs/heads/main', { secretKey: a.keys.secretKey, pubkey: a.keys.pubkey })).toThrow(/passed Governance/);
+      a.repo.pushTo(b.repo, 'refs/heads/main', { secretKey: a.keys.secretKey, pubkey: a.keys.pubkey, decision: { proposal: 'prop-push', passed: true } });
+      expect(b.repo.head()).toBe(commit.hash);
+      expect(b.repo.verifyCommit(commit.hash, a.keys.pubkey)).toBe(true);
+      expect(calls).toEqual([]);
+    } finally {
+      globalThis.fetch = orig;
+    }
+  });
+
+  it('merges CRDT notes from two authors', () => {
+    const a = new NoteDoc('alice');
+    const b = new NoteDoc('bob');
+    const h = a.insert(null, 'H');
+    a.insert(h.id, 'i');
+    b.merge(a);
+    b.insert(h.id, 'o');
+    a.merge(b);
+    b.merge(a);
+    expect(a.text()).toBe(b.text());
+    expect(a.text().includes('H')).toBe(true);
+    expect(a.text().includes('i')).toBe(true);
+    expect(a.text().includes('o')).toBe(true);
   });
 });

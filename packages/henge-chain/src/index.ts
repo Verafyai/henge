@@ -16,3 +16,8 @@ export * from './default-henge';
 export * from './swarm-chain-glyph';
 export * from './assets';
 export * from './vcs';
+export * from './dkg';
+export * from './s3seed';
+export * from './crdt';
+export * from './sshsig';
+export * from './license-graph';

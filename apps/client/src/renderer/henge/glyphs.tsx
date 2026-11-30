@@ -56,6 +56,8 @@ const CATEGORIES: Array<{ id: string; label: string; kinds?: string[] }> = [
   { id: 'added', label: 'Added here' },
 ];
 
+const OPTIONAL_GLYPHS = ['verafy/swarm-chain', 'verafy/assets', 'verafy/decentralized-vcs'];
+
 const addedIds = (h: LocalHenge) => new Set((h.henge.glyphs ?? []).map((g) => parseGlyphUse(g.use)?.id).filter(Boolean) as string[]);
 
 /** 7.5 Add a Glyph (mockup 05). Main checks the grant and decides "Add a Glyph" or "Propose adding this Glyph". */
@@ -116,7 +118,10 @@ export function AddGlyphModal({ hengeKey }: { hengeKey: string }) {
       setHenge(r.henge);
       store.attachHenge({ hengeId: r.henge.key, henge: r.henge.henge, myRole: myRoleIn(r.henge) });
       ui.openAddGlyph(null);
-      go({ name: 'henge-settings', key: h.key, section: 'glyph', glyph: sel.id });
+      if (sel.id === 'verafy/swarm-chain') go({ name: 'henge-chain', key: h.key });
+      else if (sel.id === 'verafy/assets') go({ name: 'henge-assets', key: h.key });
+      else if (sel.id === 'verafy/decentralized-vcs') go({ name: 'henge-repo', key: h.key });
+      else go({ name: 'henge-settings', key: h.key, section: 'glyph', glyph: sel.id });
       return;
     }
     const p = await store.openProposal({
@@ -156,9 +161,24 @@ export function AddGlyphModal({ hengeKey }: { hengeKey: string }) {
             </span>
             <input aria-label="Search Glyphs" placeholder="Search Glyphs" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
+          {(cat === 'all' || cat === 'addons') && (
+            <>
+              <div className="hg-label">Optional Glyphs</div>
+              <p className="hg-faint" style={{ fontSize: 12.5, marginTop: -8 }}>
+                Swarm Chain, Assets and Version Control stay off until you add them. They are not in the nav before that. Test mode only. No real funds.
+              </p>
+            </>
+          )}
           <div className="hg-label">From Verafy</div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }} role="listbox" aria-label="Glyphs">
-            {list.map((g) => {
+            {[...list].sort((a, b) => {
+              const ao = OPTIONAL_GLYPHS.indexOf(a.id);
+              const bo = OPTIONAL_GLYPHS.indexOf(b.id);
+              if (ao === -1 && bo === -1) return 0;
+              if (ao === -1) return 1;
+              if (bo === -1) return -1;
+              return ao - bo;
+            }).map((g) => {
               const s = g.id === sel?.id;
               return (
                 <button
@@ -174,6 +194,7 @@ export function AddGlyphModal({ hengeKey }: { hengeKey: string }) {
                     <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                       <span style={{ fontWeight: 600 }}>{g.name}</span>
                       {added.has(g.id) && <span className="hg-tag human">added</span>}
+                      {OPTIONAL_GLYPHS.includes(g.id) && !added.has(g.id) && <span className="hg-tag plain">not added</span>}
                     </span>
                     <span className="hg-faint" style={{ fontSize: 12, display: 'block' }}>
                       {g.publisher.name.toLowerCase()}
@@ -251,7 +272,7 @@ export function AddGlyphModal({ hengeKey }: { hengeKey: string }) {
                 )}
                 <Issues issues={[...(plan?.issues ?? []).filter((i) => i.code !== 'glyph_already_added'), ...result]} />
                 <button type="button" className="hg-btn primary" style={{ marginTop: 12, width: '100%' }} disabled={busy || isAdded || !plan || plan.mode === 'none' || (plan.issues.length > 0 && !isAdded)} onClick={() => void submit()}>
-                  {isAdded ? 'Added to this Henge' : plan?.mode === 'propose' ? 'Propose adding this Glyph' : 'Add a Glyph'}
+                  {isAdded ? 'Added to this Henge' : plan?.mode === 'propose' ? 'Propose adding this Glyph' : OPTIONAL_GLYPHS.includes(sel.id) ? `Add ${sel.name}` : 'Add a Glyph'}
                 </button>
               </div>
             </>
@@ -412,7 +433,7 @@ export function GlyphSettings({ h, glyph }: { h: LocalHenge; glyph: GlyphManifes
         <div>
           <h2 style={{ fontSize: 26 }}>{glyph.name}</h2>
           <div className="hg-faint" style={{ fontSize: 12.5 }}>
-            {glyph.id.replace('/', ' / ')}, v{glyph.version}. Added by {entry.added_by}.
+            {glyph.id.replace('/', ' / ')}, v{glyph.version}. Added by {entry.added_by ?? 'the Henge file'}.
           </div>
         </div>
         <div style={{ marginLeft: 'auto', marginRight: 56, display: 'flex', gap: 10 }}>
@@ -435,7 +456,7 @@ export function GlyphSettings({ h, glyph }: { h: LocalHenge; glyph: GlyphManifes
             ))}
           </ul>
           <p className="hg-faint" style={{ marginTop: 8 }}>
-            Widening what a Glyph may do{h.henge.governance.rule_updates.vote_required_for.includes('glyphs.permissions') ? ' needs a member vote.' : " follows this Henge's rules."}
+            Widening what a Glyph may do{(h.henge.governance.rule_updates.vote_required_for ?? []).includes('glyphs.permissions') ? ' needs a member vote.' : " follows this Henge's rules."}
           </p>
         </div>
       )}

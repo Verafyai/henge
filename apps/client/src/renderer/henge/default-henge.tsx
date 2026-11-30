@@ -1,6 +1,7 @@
 import { HENGE_HENGE, shouldOfferDefaultHenge, type DefaultHengePrefs } from '@swarm-explorer/henge-chain';
 import { useState } from 'react';
 import type { LocalHenge } from '../../shared/henge';
+import { useNav } from '../router';
 
 const KEY = 'henge.defaultHenge';
 
@@ -14,11 +15,10 @@ function read(): DefaultHengePrefs {
 
 /**
  * First-run prompt for the Henge Henge (HIP-0011). On by default: shown until the user joins,
- * dismisses or leaves. Joining inside the desktop client waits on .henge 1.2 support in the
- * client's resolver (planned, HIP-0011 section 10), so for now Join opens the Henge Henge in the
- * browser and the pinned repo.
+ * dismisses or leaves. Join opens the in-client review of the bundled .henge 1.2 file.
  */
 export function DefaultHengePrompt({ henges }: { henges: LocalHenge[] }) {
+  const { go } = useNav();
   const [prefs, setPrefs] = useState<DefaultHengePrefs>(read);
   const joined = henges.map((h) => h.henge.id);
   if (!shouldOfferDefaultHenge(joined, prefs)) return null;
@@ -37,7 +37,7 @@ export function DefaultHengePrompt({ henges }: { henges: LocalHenge[] }) {
         </p>
       </div>
       <div style={{ display: 'flex', gap: 10, flex: 'none' }}>
-        <button type="button" className="hg-btn primary" onClick={() => void window.swarm.openExternal('https://henge.verafy.ai/chain')}>
+        <button type="button" className="hg-btn primary" onClick={() => go({ name: 'add-henge', url: 'henge://default' })}>
           Join Henge Henge
         </button>
         <button type="button" className="hg-btn ghost" onClick={dismiss}>

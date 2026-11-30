@@ -90,8 +90,12 @@ can run a chain without a blob store. Large files stay out of git (HIP-0014).
 
 - Glyph manifest `verafy/assets`, scopes and Runes: REAL.
 - Test-mode chunk store, signed manifests, range reads, locks, review, packs, takedown, pins, pointer files: REAL, tested.
-- S3-compatible seed: MOCK (`MockS3Seed`, in process).
-- libp2p transfer, C2PA, license-graph checks, ecash payment for pins: NOT DONE.
+- S3-compatible seed: REAL against a local SigV4 server in Node tests. No stored secrets. The
+  in-browser and desktop previews still use in-memory bytes (`MockS3Seed` on the web preview).
+- License-graph checks: REAL for derivation edges on a fixed SPDX table (CC0, CC-BY, CC-BY-SA,
+  CC-BY-NC, MIT, Apache-2.0). Full SPDX expressions: NOT DONE.
+- Ecash payment for a pin: REAL in test mode. The notes are redeemed and a second spend fails.
+- libp2p transfer, C2PA: NOT DONE.
 - Encrypted chunks when Private mode is on: REAL at rest, tested.
 
 <!-- spec-overlay:replace:10 -->
@@ -99,7 +103,7 @@ can run a chain without a blob store. Large files stay out of git (HIP-0014).
 
 From [HIP-0013](hips/hip-0013-asset-stream.md), which is the Assets Glyph named in section 5. It is optional and not installed until a Henge adds `verafy/assets`.
 
-Content-defined chunks addressed by BLAKE3, signed asset manifests with license and provenance (human, generated or mixed, with model, seed and prompt hashes, never the raw secrets), locks for unmergeable files, review states, packs that builds consume, and a takedown path. Git holds small pointer files. Chunks can be pinned on a member. An S3-compatible seed exists as a mock. Peer transfer in production (libp2p) is not built. The test view is `/assets`, and it stays closed until the Glyph is added.
+Content-defined chunks addressed by BLAKE3, signed asset manifests with license and provenance (human, generated or mixed, with model, seed and prompt hashes, never the raw secrets), locks for unmergeable files, review states, packs that builds consume, and a takedown path. Git holds small pointer files. Chunks can be pinned on a member. A local S3-compatible seed speaks SigV4 in Node tests. The browser preview keeps bytes in memory. Peer transfer in production (libp2p) is not built. C2PA is not built. A derivation license check covers a fixed SPDX table, not full SPDX expressions. A pin can be paid with test ecash. The test view is `/assets`, and the desktop Assets view stays closed until the Glyph is added.
 
 Detail: [`docs/specs/DECENTRALIZED-ASSET-MANAGEMENT.md`](docs/specs/DECENTRALIZED-ASSET-MANAGEMENT.md).
 <!-- /spec-overlay -->

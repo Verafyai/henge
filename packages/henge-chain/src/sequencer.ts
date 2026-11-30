@@ -9,7 +9,7 @@
  * stops anchoring.
  */
 import { applyTx, creditDeposit, epochEdge, initState, leafDigest, leafFields, memberIdsSorted, membersRoot, stateRoot, type MemberLeaf } from './chain';
-import { finalize, verifyCert, type Voter } from './committee';
+import { finalize, scheduledLeader, verifyCert, type Voter } from './committee';
 import { signBody, unsigned, verifyBody, type KeyPair } from './crypto';
 import { verifyFraudProof, type FraudVerdict } from './fraud';
 import { digest, merkleProof, merkleRoot, type MerkleStep } from './hash';
@@ -37,9 +37,16 @@ export class Sequencer {
   private anchored: { ids: string[]; leaves: MemberLeaf[] } = { ids: [], leaves: [] };
   /** When true, the sequencer stops posting anchors (to test the escape hatch). */
   haltAnchoring = false;
+  /** Signing keys by member id. Phase 2 block proposers are looked up here. */
+  readonly signers = new Map<string, KeyPair>();
 
   constructor(readonly opts: SequencerOptions) {
     this.state = initState(opts.params);
+    this.signers.set(opts.id, opts.keys);
+  }
+
+  registerSigner(id: string, keys: KeyPair): void {
+    this.signers.set(id, keys);
   }
 
   get id(): string {
@@ -65,14 +72,16 @@ export class Sequencer {
     return { queued: true };
   }
 
-  private header(fields: Omit<BlockHeader, 'sig'>): BlockHeader {
-    return { ...fields, sig: signBody(fields, this.opts.keys.secretKey) };
+  private header(fields: Omit<BlockHeader, 'sig'>, keys: KeyPair = this.opts.keys): BlockHeader {
+    return { ...fields, sig: signBody(fields, keys.secretKey) };
   }
 
   /** Order the mempool into the next block. */
   produceBlock(voters: Voter[] = []): Block {
     const st = this.state;
     const prevHash = this.head?.hash ?? digest({ genesis: st.params.hengeId });
+    const committeeBefore = st.committee.slice();
+    const seedBefore = st.epochSeed;
     st.height++;
     const events: ChainEvent[] = [];
 
@@ -104,6 +113,10 @@ export class Sequencer {
     const edge = st.height % st.params.epochBlocks === 0;
     if (edge) events.push(...epochEdge(st, prevHash));
 
+    const leader = st.params.phase === 2 ? scheduledLeader(committeeBefore, seedBefore, st.height) : null;
+    const proposer = leader ?? this.id;
+    const keys = this.signers.get(proposer);
+    if (!keys) throw new Error(`no signing key for proposer ${proposer}`);
     const header = this.header({
       hengeId: st.params.hengeId,
       height: st.height,
@@ -113,8 +126,8 @@ export class Sequencer {
       depositRoot: merkleRoot(deposits.map((d) => digest(d))),
       stateRoot: stateRoot(st),
       time: st.height,
-      proposer: this.id,
-    });
+      proposer,
+    }, keys);
     const block: Block = { header, hash: digest(header), txs, deposits, verdicts, results, events };
 
     if (st.params.phase === 2 && st.committee.length) {
@@ -162,7 +175,8 @@ export class Sequencer {
   equivocate(): BlockHeader {
     const h = this.head;
     if (!h) throw new Error('no block yet');
-    return this.header({ ...unsigned(h.header), txRoot: digest({ forged: h.header.txRoot }) });
+    const keys = this.signers.get(h.header.proposer) ?? this.opts.keys;
+    return this.header({ ...unsigned(h.header), txRoot: digest({ forged: h.header.txRoot }) }, keys);
   }
 }
 
@@ -175,7 +189,13 @@ export function replay(params: ChainParams, blocks: Block[], sequencerPubkey: st
   let prev = digest({ genesis: params.hengeId });
   for (const b of blocks) {
     const h = b.header;
-    if (!verifyBody(unsigned(h), h.sig, sequencerPubkey)) return { ok: false, height: h.height, reason: 'bad header signature' };
+    const known = st.members[h.proposer];
+    const pubkey = known?.pubkey ?? sequencerPubkey;
+    if (!verifyBody(unsigned(h), h.sig, pubkey)) return { ok: false, height: h.height, reason: 'bad header signature' };
+    if (params.phase === 2 && st.committee.length > 0) {
+      const expect = scheduledLeader(st.committee, st.epochSeed, h.height);
+      if (expect && h.proposer !== expect) return { ok: false, height: h.height, reason: `proposer ${h.proposer} is not the scheduled leader ${expect}` };
+    }
     if (h.prevHash !== prev) return { ok: false, height: h.height, reason: 'broken parent link' };
     if (digest(h) !== b.hash) return { ok: false, height: h.height, reason: 'bad block hash' };
     if (merkleRoot(b.txs.map((t) => digest(t))) !== h.txRoot) return { ok: false, height: h.height, reason: 'bad tx root' };

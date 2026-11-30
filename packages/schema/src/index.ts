@@ -8,6 +8,7 @@ export * from './henge-resolve';
 export * from './henge-to-manifest';
 export * from './henge-v1';
 export * from './henge-validate';
+export * from './henge-v12';
 export * from './invariants';
 export * from './json-schema';
 export * from './types';

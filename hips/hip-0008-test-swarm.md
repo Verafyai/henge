@@ -62,7 +62,9 @@ Every view says TEST. Tokens come from the faucet in `MockBondProgram`.
 ## Implementation status
 
 - CLI, REPL, HTTP state server, `--blocks` CI mode: REAL. CI runs `pnpm henge:testswarm --blocks
-  25 --quiet`.
+  25 --quiet`. The command installs `verafy/swarm-chain` on an in-memory copy of the Henge Henge
+  before it starts. It does not write that install back to the file, and it does not set
+  `chain.enabled`.
 - Web view running the swarm in the tab: REAL after the Glyph is added. The page does not start a swarm before that.
 - Local model via Ollama: REAL code, untested in CI.
 - Members are simulated in one process: no networking.
@@ -76,5 +78,5 @@ Every view says TEST. Tokens come from the faucet in `MockBondProgram`.
 
 From [HIP-0008](hips/hip-0008-test-swarm.md).
 
-`pnpm henge:testswarm` runs the Glyph as a harness: simulated members, TEST tokens, a deterministic model, a REPL, and `--blocks` which replays the chain and fails on a mismatch. It does not install the Glyph into a Henge.
+`pnpm henge:testswarm` installs the Swarm Chain Glyph on an in-memory copy of the Henge Henge, then runs simulated members, TEST tokens, a deterministic model, a REPL, and `--blocks` which replays the chain and fails on a mismatch. `chain.enabled` stays false. The file on disk is not changed.
 <!-- /spec-overlay -->
