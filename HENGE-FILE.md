@@ -6,12 +6,14 @@ It is a collective document. The Henge's own governance amends it. Every member 
 
 **.henge links are how people build and publish swarms.** Paste a link to a `.henge` file into the Henge client and you are looking at a swarm you can join. Fork the file, change it, publish your link, and you have your own.
 
-- Schema: [`schemas/henge-v1.1.schema.json`](schemas/henge-v1.1.schema.json)
+- Schema: [`schemas/henge-v1.2.schema.json`](schemas/henge-v1.2.schema.json) (1.1 stays at [`schemas/henge-v1.1.schema.json`](schemas/henge-v1.1.schema.json))
+- The default Henge, a complete real file: [`henges/henge-henge.henge.yaml`](henges/henge-henge.henge.yaml) ([HIP-0011](hips/hip-0011-henge-henge.md))
+- Changes to this format go through HIPs: [`hips/`](hips/README.md)
 - Full example: [`examples/modding.henge.yaml`](examples/modding.henge.yaml) (every value is an example)
 - Earlier example with full benchmark, runtime and community blocks: [`docs/specs/henge-v2/example.henge.yaml`](docs/specs/henge-v2/example.henge.yaml)
 - Glyph manifest schema: [`docs/specs/henge-v2/glyph.schema.json`](docs/specs/henge-v2/glyph.schema.json)
 
-Version of this document: `.henge` 1.1 (adds `pinned_repo`, `docs`, `conduct`, `contributing`, `payouts`, `decisions`, `amendments`, `history` to 1.0). A 1.1 reader accepts 1.0 files. A reader refuses an unknown major version.
+Version of this document: `.henge` 1.2. 1.2 adds the optional `chain`, `privacy` and `hips` sections (section 11), `admission.default` and `admission.leave`, and the `slash_and_pause` conduct action. 1.1 added `pinned_repo`, `docs`, `conduct`, `contributing`, `payouts`, `decisions`, `amendments`, `history` to 1.0. A 1.2 reader accepts 1.1 and 1.0 files. A reader refuses an unknown major version.
 
 ## 1. Two forms
 
@@ -43,7 +45,7 @@ The `.md` files are for humans. `henge.yaml` is the source of truth that the cli
 
 | Field | Required | What it holds |
 |---|---|---|
-| `henge` | yes | Spec version, `"1.1"` |
+| `henge` | yes | Spec version, `"1.2"` |
 | `kind` | yes | `swarm` (reserved: `template`) |
 | `id` | yes | `<publisher>/<slug>`, lowercase, stable forever. A fork must change it. |
 | `version` | yes | Semver of this file. Every accepted amendment bumps it. |
@@ -70,6 +72,9 @@ The `.md` files are for humans. `henge.yaml` is the source of truth that the cli
 | `assets` | no (1.1) | Asset policy: licenses, generated content, locks, review. See `docs/specs/DECENTRALIZED-ASSET-MANAGEMENT.md`. |
 | `runtime` | yes | Engine (Temporal), harness, local node settings |
 | `data_policy` | yes | What leaves a member's machine and what never does |
+| `chain` | no (1.2) | The Henge's local chain: mode, sequencer, committee, anchor, bonding, validation, payments. Section 11. |
+| `privacy` | no (1.2) | Private mode default, per-agent overrides, traffic obfuscation, relay. Section 11. |
+| `hips` | no (1.2) | Where this Henge keeps its HIPs and when they bind. Section 11. |
 | `amendments` | yes (1.1) | How this file itself changes. Section 9. |
 | `history` | yes (1.1) | Signed version history. Section 10. |
 | `signatures[]` | yes at release | ed25519 signatures over the canonical digest |
@@ -146,7 +151,7 @@ conduct:
   audit_log: public_to_members
 ```
 
-Allowed actions: `warn`, `remove`, `remove_and_timeout`, `block_merge`, `pull_asset_and_warn`, `revoke_role`, `pause_bots`, `ban`. Every action writes the audit log.
+Allowed actions: `warn`, `remove`, `remove_and_timeout`, `block_merge`, `pull_asset_and_warn`, `revoke_role`, `pause_bots`, `ban`, and in 1.2 `slash_and_pause` (slash on the local chain under HIP-0003, then pause the member's bots). Every action writes the audit log.
 
 ## 6. `decisions`: how things are decided
 
@@ -253,7 +258,49 @@ history:
 - `signatures[]` holds ed25519 signatures from the roles allowed to release.
 - The client refuses a file whose digest or signatures do not verify, and shows the diff between the version a member accepted and the new one.
 
-## 11. Generator guide: make your own Henge in 15 steps
+## 11. `chain`, `privacy` and `hips` (1.2)
+
+All three are optional. A Henge without `chain` works exactly as in 1.1.
+
+```yaml
+chain:
+  enabled: true
+  mode: test                     # test (TEST tokens, mock anchor) | live
+  phase: 1                       # 1 = single sequencer (HIP-0002), 2 = committee (HIP-0006)
+  sequencer: { role: maintainer, holders: [rexstjohn] }
+  epoch_blocks: 10
+  committee: { size: 21, operator_stake_cap: 1000000000 }   # size 21..31, cap in base units
+  anchor: { network: mock, program: null, every_epochs: 1 } # mock | solana-devnet | solana-mainnet
+  bonding:                       # HIP-0004
+    asset: TEST                  # TEST | USDC | SOL
+    min_bond: 100000000
+    unbond_cooldown_blocks: 10
+    agents_may_bond: true
+    slash_bps: { faked_receipt: 5000, double_sign: 10000 }
+    reporter_reward_bps: 5000
+  validation: { spot_check_bps: 2500, downtime_reputation_penalty: 10 }   # HIP-0003
+  payments: { rail: ecash, ecash: { guardians: 5, threshold: 3 } }       # chain | ecash (HIP-0005)
+
+privacy:                         # HIP-0010
+  default: off                   # off | encrypted | shielded
+  agents: { reviewer-bot: encrypted }
+  obfuscate_traffic: false
+  relay: direct                  # direct | mixnet
+
+hips:                            # HIP-0001
+  path: hips/
+  index: hips/README.md
+  binding_from: Final            # Final | Last Call
+  upstream: https://github.com/Verafyai/henge/tree/main/hips
+```
+
+- The numbers above are the Test Swarm's test defaults, not recommendations for live Henges.
+- `mode: live` needs a Final HIP and a real anchor network. Today only `mock` is built.
+- Bots never vote, even with a bond. `hip_vote` from an agent key is refused by the chain.
+- Changes to `chain` should need a supermajority in `amendments.needs.sections` and member
+  reconsent, because they change what members can lose.
+
+## 12. Generator guide: make your own Henge in 15 steps
 
 1. Fork this repo, or start from `examples/modding.henge.yaml`.
 2. Pick an `id`: `<your-org>/<your-swarm>`. It never changes, so pick well.
@@ -268,7 +315,7 @@ history:
 11. Set `payouts`: split, weights, bounties. Leave dollars out until you have legal advice.
 12. Set `participation.models`: local only, BYO keys, or both, and default spend caps.
 13. Add Glyphs (Governance, Moderation, Treasury, Asset, Swarm Control) and set their Runes.
-14. Validate against `schemas/henge-v1.1.schema.json` (any JSON Schema 2020-12 validator works today; `henge validate`, `henge render` and `henge sign` are planned CLI commands, see `apps/cli`).
+14. Optionally add `chain`, `privacy` and `hips` (section 11) and try it with `pnpm henge:testswarm`. Validate against `schemas/henge-v1.2.schema.json` (any JSON Schema 2020-12 validator works today; `henge validate`, `henge render` and `henge sign` are planned CLI commands, see `apps/cli`).
 15. Push, tag `v0.1.0`, sign the release, and share the raw URL. That URL is your `.henge` link.
 
 Templates for the human-readable files are in [`templates/`](templates/). Every one is meant to be edited.

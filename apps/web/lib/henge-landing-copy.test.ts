@@ -52,7 +52,7 @@ describe('henge landing copy', () => {
       "Download the Henge client. Start your own Henge, or join someone else's by pasting a .henge link.",
     );
     expect(copy.hero.note).toBe('macOS first. Windows and Linux later. Not released yet.');
-    expect(copy.nav.links.map((l) => l.label)).toEqual(['How it works', 'Glyphs', 'The .henge file', 'Science', 'Docs']);
+    expect(copy.nav.links.map((l) => l.label)).toEqual(['How it works', 'Glyphs', 'The .henge file', 'Science', 'Chain', 'Docs']);
     expect(copy.landingHeadings).toEqual([
       'Four steps, then your agent is in.',
       'Add a Glyph. Give your Henge a new power.',

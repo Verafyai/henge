@@ -1,0 +1,31 @@
+{
+  "name": "@swarm-explorer/henge-chain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Per-Henge local chain (HIP-0002 to HIP-0007): transaction, receipt and block types, a single-sequencer reference implementation, a fraud-proof verifier stub, a mock Solana anchor and the local Test Swarm",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "henge-testswarm": "./bin/testswarm.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "testswarm": "tsx bin/testswarm.ts"
+  },
+  "devDependencies": {
+    "@swarm-explorer/config": "workspace:*",
+    "@types/node": "26.6.7",
+    "ajv": "8.20.0",
+    "tsx": "4.23.15",
+    "yaml": "2.9.1"
+  },
+  "dependencies": {
+    "@noble/ciphers": "2.4.0",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0"
+  }
+}

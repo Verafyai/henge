@@ -65,7 +65,7 @@ Steps:
 3. Change `id` to `<your-org>/<your-swarm>`. Forks must change it.
 4. Fill in `pinned_repo`, `docs`, `conduct`, `decisions`, `contributing`, `payouts`, `participation`, `swarm_control`, `assets`.
 5. Copy the files in `templates/` into the pinned repo and edit every line.
-6. Validate against `schemas/henge-v1.1.schema.json`.
+6. Validate against `schemas/henge-v1.2.schema.json`. HIPs travel with the fork: keep `hips/` or point `hips.upstream` at ours.
 7. Tag a release and share the raw URL. That URL is your `.henge` link. Paste it into your client to join.
 
 Full field reference: `HENGE-FILE.md`.

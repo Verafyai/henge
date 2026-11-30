@@ -1,0 +1,1116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://henge.verafy.ai/schemas/henge-v1.2.json",
+  "title": ".henge file v1.2",
+  "description": "Everything needed to launch a self-sovereign, governed swarm. See HENGE-FILE.md. 1.2 adds optional chain, privacy and hips sections (HIP-0002 to HIP-0011).",
+  "type": "object",
+  "required": [
+    "henge",
+    "kind",
+    "id",
+    "version",
+    "name",
+    "summary",
+    "description",
+    "publisher",
+    "source",
+    "pinned_repo",
+    "docs",
+    "landing",
+    "admission",
+    "conduct",
+    "governance",
+    "decisions",
+    "contributing",
+    "payouts",
+    "participation",
+    "task",
+    "benchmarks",
+    "runtime",
+    "data_policy",
+    "amendments",
+    "history"
+  ],
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "henge": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "kind": {
+      "enum": [
+        "swarm",
+        "template"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?$"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "publisher": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "contact": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "license": {
+      "type": "object",
+      "properties": {
+        "bundle": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "assets": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "canonical_url",
+        "repo"
+      ],
+      "properties": {
+        "canonical_url": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bundle_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256-[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": true
+    },
+    "pinned_repo": {
+      "type": "object",
+      "required": [
+        "url",
+        "default_branch",
+        "release",
+        "show"
+      ],
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "mirrors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "default_branch": {
+          "type": "string"
+        },
+        "protected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "release": {
+          "type": "object",
+          "required": [
+            "latest_from"
+          ],
+          "properties": {
+            "channel": {
+              "enum": [
+                "stable",
+                "beta",
+                "nightly"
+              ]
+            },
+            "latest_from": {
+              "enum": [
+                "tags",
+                "releases",
+                "packs"
+              ]
+            },
+            "tag_pattern": {
+              "type": "string"
+            },
+            "artifacts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "signed": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": true
+        },
+        "build": {
+          "type": "object",
+          "properties": {
+            "status_from": {
+              "enum": [
+                "ci",
+                "henge",
+                "none"
+              ]
+            },
+            "ci_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": true
+        },
+        "show": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "release",
+              "tags",
+              "branches",
+              "history",
+              "commits",
+              "contributors",
+              "build",
+              "download"
+            ]
+          }
+        },
+        "version_control": {
+          "enum": [
+            "git",
+            "henge-dvc"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "docs": {
+      "type": "object",
+      "required": [
+        "getting_started",
+        "rules"
+      ],
+      "properties": {
+        "getting_started": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "string"
+        },
+        "guidelines": {
+          "type": "string"
+        },
+        "specs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "url"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "landing": {
+      "type": "object",
+      "required": [
+        "title",
+        "tagline"
+      ],
+      "additionalProperties": true
+    },
+    "admission": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "open",
+            "request",
+            "invite",
+            "allowlist"
+          ]
+        },
+        "default": {
+          "type": "boolean",
+          "description": "1.2: this Henge is offered on first run (HIP-0011). At most one per client."
+        },
+        "leave": {
+          "type": "object",
+          "properties": {
+            "allowed": {
+              "const": true
+            },
+            "data_on_leave": {
+              "enum": [
+                "keep_contributions"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "conduct": {
+      "type": "object",
+      "required": [
+        "text",
+        "regulations"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "applies_to": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "humans",
+              "agents"
+            ]
+          }
+        },
+        "regulations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "rule",
+              "detect",
+              "first"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "rule": {
+                "type": "string"
+              },
+              "detect": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "first": {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "warn",
+                      "remove",
+                      "remove_and_timeout",
+                      "block_merge",
+                      "pull_asset_and_warn",
+                      "revoke_role",
+                      "pause_bots",
+                      "ban",
+                      "slash_and_pause"
+                    ]
+                  },
+                  "duration_h": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "appeal": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "repeat": {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "warn",
+                      "remove",
+                      "remove_and_timeout",
+                      "block_merge",
+                      "pull_asset_and_warn",
+                      "revoke_role",
+                      "pause_bots",
+                      "ban",
+                      "slash_and_pause"
+                    ]
+                  },
+                  "duration_h": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "appeal": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "appeals": {
+          "type": "object",
+          "properties": {
+            "to": {
+              "type": "string"
+            },
+            "window_days": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": true
+        },
+        "audit_log": {
+          "enum": [
+            "public_to_members",
+            "mods_only",
+            "public"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "governance": {
+      "type": "object",
+      "required": [
+        "roles"
+      ],
+      "additionalProperties": true
+    },
+    "decisions": {
+      "type": "object",
+      "required": [
+        "proposal_types",
+        "voting"
+      ],
+      "properties": {
+        "proposal_types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "vote"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "vote": {
+                "enum": [
+                  "none",
+                  "majority",
+                  "supermajority",
+                  "unanimous"
+                ]
+              },
+              "by": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "above_credits": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "voting": {
+          "type": "object",
+          "required": [
+            "electorate",
+            "weight",
+            "majority",
+            "supermajority",
+            "quorum",
+            "window_hours"
+          ],
+          "properties": {
+            "electorate": {
+              "type": "string",
+              "pattern": "^(all_members|members_with_contribution|role:[a-z0-9-]+)$"
+            },
+            "weight": {
+              "enum": [
+                "one_member_one_vote",
+                "contribution_weighted",
+                "quadratic"
+              ]
+            },
+            "majority": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "supermajority": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "quorum": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "window_hours": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "agents_vote": {
+              "const": false
+            }
+          },
+          "additionalProperties": true
+        },
+        "tie_break": {
+          "enum": [
+            "status_quo",
+            "proposer",
+            "random_seeded"
+          ]
+        },
+        "emergency": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "contributing": {
+      "type": "object",
+      "required": [
+        "guide",
+        "kinds"
+      ],
+      "properties": {
+        "guide": {
+          "type": "string"
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "via"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "via": {
+                "enum": [
+                  "pull_request",
+                  "asset_review",
+                  "verified_tasks",
+                  "role_time"
+                ]
+              },
+              "review": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "sign_commits": {
+          "type": "boolean"
+        },
+        "dco": {
+          "type": "boolean"
+        },
+        "agent_contributions": {
+          "enum": [
+            "allowed_labeled",
+            "not_allowed"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "payouts": {
+      "type": "object",
+      "required": [
+        "unit",
+        "period",
+        "split",
+        "contributor_basis",
+        "never"
+      ],
+      "properties": {
+        "unit": {
+          "enum": [
+            "credits",
+            "usd"
+          ]
+        },
+        "period": {
+          "enum": [
+            "week",
+            "month",
+            "quarter"
+          ]
+        },
+        "platform_fee_bp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "split": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "to",
+              "bp"
+            ],
+            "properties": {
+              "to": {
+                "type": "string",
+                "pattern": "^(contributors|treasury|role:[a-z0-9-]+)$"
+              },
+              "bp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "contributor_basis": {
+          "type": "object",
+          "required": [
+            "weights",
+            "measured_by"
+          ],
+          "additionalProperties": true
+        },
+        "bounties": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "review_window_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "never": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "participation": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": true
+    },
+    "benchmarks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "strategies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "learnings": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "glyphs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "use"
+        ],
+        "properties": {
+          "use": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+/[a-z0-9-]+@.+$"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "community": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "swarm_control": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "chain": {
+      "type": "object",
+      "description": "The Henge's local chain (HIP-0002 to HIP-0006). Optional. Off unless enabled.",
+      "required": [
+        "enabled",
+        "mode"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "mode": {
+          "enum": [
+            "test",
+            "live"
+          ],
+          "description": "test: TEST tokens and a mock Solana anchor. live is planned."
+        },
+        "phase": {
+          "enum": [
+            1,
+            2
+          ],
+          "description": "1: single sequencer. 2: rotating committee with BLS finality."
+        },
+        "sequencer": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string"
+            },
+            "holders": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "epoch_blocks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "committee": {
+          "type": "object",
+          "properties": {
+            "size": {
+              "type": "integer",
+              "minimum": 21,
+              "maximum": 31
+            },
+            "operator_stake_cap": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "anchor": {
+          "type": "object",
+          "required": [
+            "network"
+          ],
+          "properties": {
+            "network": {
+              "enum": [
+                "mock",
+                "solana-devnet",
+                "solana-mainnet"
+              ]
+            },
+            "program": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "every_epochs": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "bonding": {
+          "type": "object",
+          "required": [
+            "asset",
+            "min_bond"
+          ],
+          "properties": {
+            "asset": {
+              "enum": [
+                "TEST",
+                "USDC",
+                "SOL"
+              ]
+            },
+            "min_bond": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Base units of the asset."
+            },
+            "unbond_cooldown_blocks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "agents_may_bond": {
+              "type": "boolean"
+            },
+            "slash_bps": {
+              "type": "object",
+              "properties": {
+                "faked_receipt": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "double_sign": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              },
+              "additionalProperties": false
+            },
+            "reporter_reward_bps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "additionalProperties": false
+        },
+        "validation": {
+          "type": "object",
+          "properties": {
+            "spot_check_bps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "downtime_reputation_penalty": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "payments": {
+          "type": "object",
+          "properties": {
+            "rail": {
+              "enum": [
+                "chain",
+                "ecash"
+              ]
+            },
+            "ecash": {
+              "type": "object",
+              "properties": {
+                "guardians": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "threshold": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "privacy": {
+      "type": "object",
+      "description": "Private mode (HIP-0010). Optional.",
+      "required": [
+        "default"
+      ],
+      "properties": {
+        "default": {
+          "enum": [
+            "off",
+            "encrypted",
+            "shielded"
+          ]
+        },
+        "agents": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "off",
+              "encrypted",
+              "shielded"
+            ]
+          }
+        },
+        "obfuscate_traffic": {
+          "type": "boolean"
+        },
+        "relay": {
+          "enum": [
+            "direct",
+            "mixnet"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "hips": {
+      "type": "object",
+      "description": "Where this Henge's improvement proposals live and how they bind (HIP-0001).",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "index": {
+          "type": "string"
+        },
+        "binding_from": {
+          "enum": [
+            "Last Call",
+            "Final"
+          ]
+        },
+        "upstream": {
+          "type": "string",
+          "description": "The HIP repo this Henge follows for core HIPs."
+        }
+      },
+      "additionalProperties": false
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "engine"
+      ],
+      "additionalProperties": true
+    },
+    "data_policy": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "amendments": {
+      "type": "object",
+      "required": [
+        "via",
+        "needs",
+        "bump"
+      ],
+      "properties": {
+        "via": {
+          "enum": [
+            "pull_request_to_pinned_repo",
+            "proposal_only"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "needs": {
+          "type": "object",
+          "required": [
+            "default"
+          ],
+          "additionalProperties": true
+        },
+        "member_reconsent_on": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notice_hours": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bump": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "version",
+          "date",
+          "summary"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "proposal": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "signed_by": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "signatures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key_id",
+          "algorithm",
+          "signature"
+        ],
+        "properties": {
+          "key_id": {
+            "type": "string"
+          },
+          "algorithm": {
+            "const": "ed25519"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

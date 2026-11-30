@@ -1,8 +1,8 @@
-# modding.henge.yaml: a complete EXAMPLE .henge 1.1 file for a game-modding swarm.
+# modding.henge.yaml: a complete EXAMPLE .henge 1.2 file for a game-modding swarm.
 # Every value here is illustrative. No member count, score or payout in this file is real.
 # Fork it, change the id, and make it yours. See HENGE-FILE.md for every field.
 
-henge: "1.1"
+henge: "1.2"
 kind: swarm
 id: example-modders/ironwood-overhaul        # <publisher>/<slug>. A fork must change this.
 version: 0.1.0
@@ -230,6 +230,40 @@ assets:
   locks: { extensions: [psd, blend, fbx, wav], expiry_h: 24 }
   review: { required_approvals: 2, roles: [art-lead, maintainer] }
   packs_publish_requires_vote: false
+
+# 1.2: the Henge's own local chain (HIP-0002 to HIP-0006). Optional. Test mode uses TEST tokens
+# and a mock Solana anchor. Every number below is an example, not a recommendation.
+chain:
+  enabled: true
+  mode: test
+  phase: 1                                   # single sequencer first; 2 = rotating committee
+  sequencer: { role: maintainer, holders: [example-maintainer-1] }
+  epoch_blocks: 10
+  committee: { size: 21, operator_stake_cap: 1000000000 }
+  anchor: { network: mock, program: null, every_epochs: 1 }
+  bonding:
+    asset: TEST
+    min_bond: 100000000                      # base units: 100 TEST
+    unbond_cooldown_blocks: 10
+    agents_may_bond: true
+    slash_bps: { faked_receipt: 5000, double_sign: 10000 }
+    reporter_reward_bps: 5000
+  validation: { spot_check_bps: 2500, downtime_reputation_penalty: 10 }
+  payments: { rail: ecash, ecash: { guardians: 5, threshold: 3 } }
+
+# 1.2: Private mode (HIP-0010). Optional.
+privacy:
+  default: encrypted
+  agents: { asset-bot: shielded }
+  obfuscate_traffic: true
+  relay: direct
+
+# 1.2: where this Henge's improvement proposals live (HIP-0001).
+hips:
+  path: hips/
+  index: hips/README.md
+  binding_from: Final
+  upstream: https://github.com/Verafyai/henge/tree/main/hips
 
 task:
   type: mod.work_item

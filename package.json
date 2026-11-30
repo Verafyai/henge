@@ -16,7 +16,9 @@
     "db:migrate": "pnpm --filter @swarm-explorer/db migrate",
     "db:seed": "pnpm --filter @swarm-explorer/db seed",
     "db:reset": "pnpm --filter @swarm-explorer/db reset",
-    "cli": "pnpm --filter @swarm-explorer/cli start"
+    "cli": "pnpm --filter @swarm-explorer/cli start",
+    "henge:testswarm": "pnpm --silent --filter @swarm-explorer/henge-chain testswarm",
+    "hips:lint": "node scripts/hips-lint.mjs"
   },
   "devDependencies": {
     "eslint": "^9.39.5",

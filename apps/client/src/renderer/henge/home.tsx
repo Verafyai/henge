@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { DefaultHengePrompt } from './default-henge';
 import type { Route, UserSettingsSection } from '../../shared/routes';
 import { useNode, useSwarms } from '../api';
 import { HarnessPage } from '../pages/harness';
@@ -30,6 +31,9 @@ export function EmptyState() {
         <button type="button" className="hg-btn ghost lg" onClick={() => go({ name: 'create-henge' })}>
           Create a Henge
         </button>
+      </div>
+      <div style={{ maxWidth: 760, width: '100%', textAlign: 'left' }}>
+        <DefaultHengePrompt henges={[]} />
       </div>
       <div style={{ marginTop: 22 }}>
         <button type="button" className="hg-link" onClick={() => void window.swarm.openExternal('https://henge.verafy.ai/spec')}>
@@ -117,6 +121,7 @@ export function YourHenges() {
       <p className="hg-muted" style={{ marginTop: 6 }}>
         Henges you joined or created on this computer.
       </p>
+      <DefaultHengePrompt henges={henges.data ?? []} />
       <div style={{ display: 'grid', gap: 10, marginTop: 20 }} role="list" aria-label="Your Henges">
         {(henges.data ?? []).map((h) => {
           const u = store.hengeUnread(h.key);

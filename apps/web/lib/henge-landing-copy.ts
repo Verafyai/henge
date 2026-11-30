@@ -24,6 +24,7 @@ export const nav = {
     { label: 'Glyphs', href: '/#glyphs' },
     { label: 'The .henge file', href: '/#henge-file' },
     { label: 'Science', href: '/#science' },
+    { label: 'Chain', href: '/chain' },
     { label: 'Docs', href: '/spec' },
   ] satisfies Link[],
   button: { label: 'Download Henge', href: '/download' } satisfies Link,

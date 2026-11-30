@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
-  transpilePackages: ['@swarm-explorer/api-client', '@swarm-explorer/ui', '@swarm-explorer/core', '@swarm-explorer/db', '@swarm-explorer/schema', '@swarm-explorer/node-core'],
+  transpilePackages: ['@swarm-explorer/api-client', '@swarm-explorer/ui', '@swarm-explorer/core', '@swarm-explorer/db', '@swarm-explorer/schema', '@swarm-explorer/node-core', '@swarm-explorer/henge-chain'],
   serverExternalPackages: ['@electric-sql/pglite', 'pg'],
   poweredByHeader: false,
   async headers() {
