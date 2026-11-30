@@ -7,7 +7,19 @@ section 7.1). They are test fixtures, not released Glyphs, and no value in them 
 - The other five are written for these tests. `permissions.requests` equals what `example.henge.yaml`
   grants each Glyph, so that file validates against them. Rune ids follow the "Example Runes" column of
   section 7.1. Runtime is `declarative` for all six; `runs_on` is `local_node` only for the Strategy Glyph,
-  because it writes into agent context on the member's node.
+because it writes into agent context on the member's node.
+
+## Optional add-ons (not installed by default)
+
+These are not part of the six. A Henge gets one only by adding the Glyph.
+
+| File | Id | Kind | Runtime | State |
+|---|---|---|---|---|
+| `swarm-chain.glyph.yaml` | `verafy/swarm-chain` | `chain` | `typescript` (`packages/henge-chain`, not wasm) | Chain code is real. Install is opt-in. |
+| `assets.glyph.yaml` | `verafy/assets` | `assets` | `typescript` (`src/assets.ts`) | Test-mode store is real. S3 seed is MOCK. libp2p is NOT DONE (HIP-0013). |
+| `decentralized-vcs.glyph.yaml` | `verafy/decentralized-vcs` | `vcs` | `typescript` (`src/vcs.ts`) | Test-mode git objects and ref log are real. CRDT and libp2p are NOT DONE (HIP-0014). |
+
+Scopes added for these Glyphs, and only these: `chain:read`, `chain:submit`, `chain:bond`, `chain:validate`, `assets:read`, `assets:write`, `assets:pin`, `vcs:read`, `vcs:write`, `vcs:propose`. The pattern lives in `glyph-v1.schema.json` and `GLYPH_SCOPE_PATTERN`. Swarm Chain Rune defaults copy the example numbers in the `.henge` `chain:` block. They are examples, not measurements.
 
 ## Where Rune defaults come from
 

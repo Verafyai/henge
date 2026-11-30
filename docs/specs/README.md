@@ -6,9 +6,11 @@ Start with the master spec at the repo root: [`SPEC.md`](../../SPEC.md). Everyth
 | Spec | What it covers | Status |
 |---|---|---|
 | [`../../SPEC.md`](../../SPEC.md) | The whole idea in one place, with screenshots | Master |
-| [`../../HENGE-FILE.md`](../../HENGE-FILE.md) | The `.henge` file 1.1: every field, amendments, signing, generator guide | Draft 1.1 |
+| [`../../HENGE-FILE.md`](../../HENGE-FILE.md) | The `.henge` file 1.2: every field, chain, privacy and HIPs sections, amendments, signing, generator guide | Draft 1.2 |
 | [`../../STYLE-GUIDE.md`](../../STYLE-GUIDE.md) | Colors, type, components, Factory patterns, voice | Current |
 | [`../../FORKING.md`](../../FORKING.md) | Run and rebrand your own Henge server | Current |
+| [`../../hips/README.md`](../../hips/README.md) | Henge Improvement Proposals: process, optional Swarm Chain, validation, bonding, ecash, committee, Test Swarm, visualizer, Private mode, Henge Henge, Henge Box, Asset Stream, Version Control | Index |
+| [`../../TESTSWARM.md`](../../TESTSWARM.md) | Run a whole Henge locally in test mode | Current |
 | [`HENGE-V2-SPEC.md`](HENGE-V2-SPEC.md) | `.henge` 1.0, Glyphs and Runes, community layer, client, landing page, science plan | v2.1 |
 
 ## New in this release (drafts)
@@ -31,5 +33,5 @@ Start with the master spec at the repo root: [`SPEC.md`](../../SPEC.md). Everyth
 
 ## Files
 - [`henge-v2/example.henge.yaml`](henge-v2/example.henge.yaml), [`henge-v2/glyph.schema.json`](henge-v2/glyph.schema.json), [`henge-v2/glyphs/governance.glyph.yaml`](henge-v2/glyphs/governance.glyph.yaml)
-- [`../../schemas/henge-v1.1.schema.json`](../../schemas/henge-v1.1.schema.json), [`../../examples/modding.henge.yaml`](../../examples/modding.henge.yaml)
+- [`../../schemas/henge-v1.2.schema.json`](../../schemas/henge-v1.2.schema.json) (1.1: [`henge-v1.1.schema.json`](../../schemas/henge-v1.1.schema.json)), [`../../examples/modding.henge.yaml`](../../examples/modding.henge.yaml)
 - Mockups: [`../mockups/henge-v2/`](../mockups/henge-v2/README.md)

@@ -1,0 +1,45 @@
+# The Assets Glyph from SPEC section 10 and HIP-0013. Optional. Not preinstalled.
+# Test mode stores chunks in process. The S3 seed is MOCK. libp2p is not built.
+glyph: "1.0"
+id: verafy/assets
+name: Assets Glyph
+version: 1.0.0
+kind: assets
+summary: Optional art store. Chunks, signed manifests, locks, review and packs. Off until added.
+description: |
+  This is the Assets Glyph named in the master spec: review, locks, licenses and packs,
+  plus content-defined chunks addressed by BLAKE3. Git holds a small pointer file.
+  Provenance stores hashes of the model, seed and prompt, never the raw secrets.
+  A Henge runs it only after Add a Glyph. The Henge Henge does not include it.
+icon: icon.svg
+publisher: { name: Verafy, url: https://verafy.ai }
+source: { repo: https://github.com/Verafyai/henge, commit: null, bundle_digest: null }
+runtime:
+  type: typescript
+  entry: packages/henge-chain/src/assets.ts
+  runs_on: both
+permissions:
+  requests:
+    - assets:read
+    - assets:write
+    - assets:pin
+    - post:channel:assets
+  never:
+    - See member API keys or model weights.
+    - Store a raw prompt, seed or weight file. Provenance keeps hashes only.
+    - Move real funds.
+    - Serve a chunk after takedown.
+    - Put asset bytes into git. Git gets a pointer file.
+runes:
+  - { id: review.required_approvals, name: Required approvals, type: integer, min: 1, default: 1 }
+  - { id: license.allowed, name: Allowed license, type: enum, options: [CC-BY-4.0, CC-BY-SA-4.0, CC0-1.0, ARR], default: CC-BY-4.0 }
+  - { id: generated.allowed, name: Generated assets allowed, type: boolean, default: true }
+  - { id: lock.extensions, name: Extensions that need a lock, type: string, default: "psd,blend,fbx" }
+  - { id: pack.publish_requires_vote, name: Publishing a pack needs a vote, type: boolean, default: false }
+  - { id: chunks.private, name: Encrypt chunks at rest, type: boolean, default: false, description: "Uses Private mode when Swarm Chain has it on." }
+channels:
+  - { id: assets, type: text, category: work }
+commands:
+  - { name: pin, description: Pin a chunk hash on this node, roles: [member] }
+compat: { henge: ">=1.0 <2", min_client_version: 0.2.0 }
+signatures: []

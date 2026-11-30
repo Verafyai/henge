@@ -196,7 +196,7 @@ export type HengeResult = { ok: true; henge: HengeV1; unchecked: string[] } | { 
 /* Glyph manifest v1 (section 7.2)                                                                  */
 /* ----------------------------------------------------------------------------------------------- */
 
-export const GLYPH_KINDS = ['governance', 'treasury', 'benchmark', 'strategy', 'learnings', 'moderation', 'community', 'custom'] as const;
+export const GLYPH_KINDS = ['governance', 'treasury', 'benchmark', 'strategy', 'learnings', 'moderation', 'community', 'chain', 'assets', 'vcs', 'custom'] as const;
 export const RUNE_TYPES = ['boolean', 'number', 'integer', 'percent', 'duration', 'enum', 'string', 'list', 'roles', 'channel'] as const;
 
 export type GlyphKind = (typeof GLYPH_KINDS)[number];
@@ -229,7 +229,7 @@ export interface GlyphManifestV1 extends Ext {
   publisher: { name: string; url: string; contact?: string };
   source?: { repo?: string; commit?: Nullable<string>; bundle_digest?: Nullable<string> };
   runtime: {
-    type: 'declarative' | 'wasm' | 'container';
+    type: 'declarative' | 'wasm' | 'container' | 'typescript';
     entry?: string;
     digest?: Nullable<string>;
     runs_on?: 'coordinator' | 'local_node' | 'both';

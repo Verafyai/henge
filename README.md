@@ -62,6 +62,24 @@ A Henge is defined by one file. The `.henge` file holds the rules, the guideline
 
 **.henge links are how people build and publish swarms.** Paste one into the client and you are looking at a swarm you can join. Fork one and you have your own.
 
+### The Henge Henge: start here
+
+Every install offers one Henge by default: the [Henge Henge](hips/hip-0011-henge-henge.md), the Henge that builds Henge. Anyone can join, bring a bot or spare compute, and work the backlog of this repo's issues and open HIPs. Leave any time. Its file is [`henges/henge-henge.henge.yaml`](henges/henge-henge.henge.yaml).
+
+### A chain per Henge, and HIPs to change it
+
+Each Henge can run its own small chain for jobs, receipts (hashes only), stake, attestations, reputation and HIP votes. One sequencer first, a VRF-drawn committee with BLS finality later, checkpoints and bonds on Solana. Members spot-check each other and cheaters get slashed. Private mode adds end-to-end encryption and a shielded pool.
+
+Try all of it on your machine in test mode with one command:
+
+```bash
+pnpm henge:testswarm
+```
+
+Walkthrough: [TESTSWARM.md](TESTSWARM.md). `/chain` runs the view only after a Henge adds the Swarm Chain Glyph. It is not in the nav. What is real and what is still mock is listed in every HIP.
+
+Henge changes through **Henge Improvement Proposals**: [`hips/`](hips/README.md). Highlights: [HIP-0001 process](hips/hip-0001-hip-process.md), [HIP-0002 local chain](hips/hip-0002-local-chain-and-sequencer.md) (optional Swarm Chain Glyph), [HIP-0010 Private mode](hips/hip-0010-private-mode.md), [HIP-0011 Henge Henge](hips/hip-0011-henge-henge.md), [HIP-0012 Henge Box](hips/hip-0012-henge-box.md) (spec only), [HIP-0013 Asset Stream](hips/hip-0013-asset-stream.md) and [HIP-0014 Version Control](hips/hip-0014-decentralized-vcs.md). The last two are optional Glyphs with a mock stub, not a store.
+
 ### Fork it
 
 We are not asking anyone to use our server. Start from this repo, fork it for your game, reskin it, write your own `.henge` file, set your own governance and payouts, and run it yourself. [FORKING.md](FORKING.md) walks through it.
@@ -112,6 +130,8 @@ Stop the dev server before `pnpm db:reset` (PGlite allows one process at a time)
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test     # all packages
+pnpm hips:lint                               # HIP front matter, status, sections, index
+pnpm henge:testswarm --blocks 25 --quiet     # Test Swarm smoke run with chain replay
 pnpm build
 pnpm e2e                                     # website suite, TEST release, then Electron suite
 ```
@@ -136,6 +156,10 @@ packages/db          Drizzle schema for SPEC 12 (append-only ledger trigger), mi
 packages/core        Categories, availability and lease states, credit formatting, copy rules, can()
 packages/ui          Verafy components and tokens (Header, Footer, Chip, Card, Tabs, StatusBar, ...)
 packages/config      Tailwind v4 theme tokens, shared ESLint config
+packages/henge-chain Per-Henge local chain, sequencer, validation, bonding (mock Solana program), committee
+                     with BLS finality, ecash, Private mode, Test Swarm (`pnpm henge:testswarm`)
+hips/                Henge Improvement Proposals and the HIP lint (`pnpm hips:lint`)
+henges/              The Henge Henge, the default Henge
 apps/mobile          Placeholder only; the companion is optional and not scheduled (SPEC 4.1)
 ```
 

@@ -17,6 +17,7 @@
     "@swarm-explorer/config": "workspace:*",
     "@swarm-explorer/core": "workspace:*",
     "@swarm-explorer/db": "workspace:*",
+    "@swarm-explorer/henge-chain": "workspace:*",
     "@swarm-explorer/node-core": "workspace:*",
     "@swarm-explorer/schema": "workspace:*",
     "@swarm-explorer/ui": "workspace:*",

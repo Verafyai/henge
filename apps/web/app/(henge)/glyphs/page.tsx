@@ -4,7 +4,30 @@ import { GlyphIcon } from '../chrome';
 
 export const metadata: Metadata = { title: glyphDirectory.title };
 
-/** /glyphs: read-only list of the six built-in Glyphs (spin-out spec 7.1). */
+function GlyphCard({ g, addon = false }: { g: { name: string; kind: string; body: string; runes: readonly string[] }; addon?: boolean }) {
+  return (
+    <li className="hg-card" data-glyph={g.kind} data-addon={addon ? 'true' : undefined} data-set={addon ? 'addon' : 'builtin'}>
+      <div className="hg-glyph-head">
+        <span className="hg-glyph-icon">
+          <GlyphIcon />
+        </span>
+        <div>
+          <h2>{g.name}</h2>
+          <span className="hg-kind">{addon ? `${g.kind} · optional` : g.kind}</span>
+        </div>
+      </div>
+      <p>{g.body}</p>
+      <p className="hg-runes-label">{glyphDirectory.runesLabel}</p>
+      <ul className="hg-runes">
+        {g.runes.map((r) => (
+          <li key={r}>{r}</li>
+        ))}
+      </ul>
+    </li>
+  );
+}
+
+/** /glyphs: the six built-in Glyphs, then optional add-ons that are not installed by default. */
 export default function GlyphsPage() {
   return (
     <div className="hg-page">
@@ -14,24 +37,14 @@ export default function GlyphsPage() {
         <p className="hg-p">{glyphDirectory.p}</p>
         <ul className="hg-grid3">
           {glyphDirectory.items.map((g) => (
-            <li key={g.name} className="hg-card" data-glyph={g.kind}>
-              <div className="hg-glyph-head">
-                <span className="hg-glyph-icon">
-                  <GlyphIcon />
-                </span>
-                <div>
-                  <h2>{g.name}</h2>
-                  <span className="hg-kind">{g.kind}</span>
-                </div>
-              </div>
-              <p>{g.body}</p>
-              <p className="hg-runes-label">{glyphDirectory.runesLabel}</p>
-              <ul className="hg-runes">
-                {g.runes.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ul>
-            </li>
+            <GlyphCard key={g.name} g={g} />
+          ))}
+        </ul>
+        <h2 className="hg-h2">{glyphDirectory.addonsTitle}</h2>
+        <p className="hg-p">{glyphDirectory.addonsP}</p>
+        <ul className="hg-grid3">
+          {glyphDirectory.addons.map((g) => (
+            <GlyphCard key={g.name} g={g} addon />
           ))}
         </ul>
         <p className="hg-fine">{glyphDirectory.note}</p>

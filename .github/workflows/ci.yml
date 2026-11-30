@@ -14,9 +14,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - run: pnpm hips:lint
+      - run: pnpm spec:check
+      - run: node --test scripts/spec-build.test.mjs
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm henge:testswarm --blocks 25 --quiet
 
   e2e:
     name: Website and desktop e2e (macOS)

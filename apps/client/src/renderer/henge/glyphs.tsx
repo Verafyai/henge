@@ -30,6 +30,16 @@ export function scopeLabel(s: string): string {
     'moderate:kick': 'Remove members',
     'moderate:ban': 'Ban members',
     'moderate:pause_member': "Pause a member's node",
+    'chain:read': 'Read the local chain',
+    'chain:submit': 'Submit transactions on the local chain',
+    'chain:bond': 'Bond and unbond TEST stake',
+    'chain:validate': 'Spot-check receipts and post attestations',
+    'assets:read': 'Read asset hashes and manifests',
+    'assets:write': 'Add asset hashes and manifests',
+    'assets:pin': 'Pin asset hashes on this node',
+    'vcs:read': 'Read commits, trees and blobs',
+    'vcs:write': 'Write commits to a replica',
+    'vcs:propose': 'Propose a merge',
   };
   return map[s] ?? s;
 }
@@ -42,6 +52,7 @@ const CATEGORIES: Array<{ id: string; label: string; kinds?: string[] }> = [
   { id: 'strategy', label: 'Strategy', kinds: ['strategy'] },
   { id: 'learnings', label: 'Learnings', kinds: ['learnings'] },
   { id: 'community', label: 'Community', kinds: ['moderation', 'community'] },
+  { id: 'addons', label: 'Add-ons', kinds: ['chain', 'assets', 'vcs', 'custom'] },
   { id: 'added', label: 'Added here' },
 ];
 
@@ -177,7 +188,7 @@ export function AddGlyphModal({ hengeKey }: { hengeKey: string }) {
             {list.length === 0 && <p className="hg-faint">No Glyphs match.</p>}
           </div>
           <div className="hg-faint" style={{ fontSize: 12.5, marginTop: 'auto' }}>
-            Add by URL (any glyph.yaml link) and the henge.verafy.ai/glyphs directory: Later. These are the built-in example Glyphs.
+            Add by URL (any glyph.yaml link) and the henge.verafy.ai/glyphs directory: Later. The six built-ins ship as examples. Add-ons (Swarm Chain, Assets, Version Control) stay off until you add them.
           </div>
         </div>
         <div style={{ background: 'var(--hg-panel)', borderLeft: '1px solid var(--hg-line)', padding: 22, display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>

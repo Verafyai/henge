@@ -64,13 +64,15 @@ test('download offers nothing fake: disabled buttons, no links to a release, no 
   await expect(page.locator('a[href*="/releases"]')).toHaveCount(0);
 });
 
-test('spec renders sections 6 and 7; glyphs lists the six built-ins; /s is disabled', async ({ page }) => {
+test('spec renders sections 6 and 7; glyphs lists the six built-ins and three optional add-ons; /s is disabled', async ({ page }) => {
   await page.goto('/spec');
   await expect(page.getByRole('heading', { level: 2, name: '7. Workstream D: Glyphs and Runes' })).toBeVisible();
   await expect(page.locator('.hg-doc table')).toHaveCount(2);
   await page.goto('/glyphs');
-  await expect(page.locator('[data-glyph]')).toHaveCount(6);
+  await expect(page.locator('[data-set="builtin"]')).toHaveCount(6);
+  await expect(page.locator('[data-set="addon"]')).toHaveCount(3);
   for (const g of glyphDirectory.items) await expect(page.getByRole('heading', { level: 2, name: g.name })).toBeVisible();
+  for (const g of glyphDirectory.addons) await expect(page.getByRole('heading', { level: 2, name: g.name })).toBeVisible();
   await page.goto('/s');
   await expect(page.getByLabel(pasteLink.label)).toBeEnabled();
 });

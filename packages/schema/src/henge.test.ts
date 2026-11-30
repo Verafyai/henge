@@ -79,8 +79,16 @@ describe('henge v1 fixtures', () => {
     expect(codes(parseGlyph(read('glyphs', 'verafy', f)))).toEqual([]);
   });
 
-  it('the six built-in Glyphs of 7.1 are present', () => {
-    expect(Object.values(BUILTINS).map((g) => g.id).sort()).toEqual(['verafy/benchmark', 'verafy/governance', 'verafy/learnings', 'verafy/moderation', 'verafy/strategy', 'verafy/treasury']);
+  it('the six built-in Glyphs of 7.1 are present, and the optional add-ons are not part of that six', () => {
+    const ids = Object.values(BUILTINS).map((g) => g.id).sort();
+    const core = ['verafy/benchmark', 'verafy/governance', 'verafy/learnings', 'verafy/moderation', 'verafy/strategy', 'verafy/treasury'];
+    const optional = ['verafy/assets', 'verafy/decentralized-vcs', 'verafy/swarm-chain'];
+    expect(ids.filter((id) => core.includes(id))).toEqual(core);
+    expect(ids.filter((id) => !core.includes(id))).toEqual(optional);
+    expect(BUILTINS['swarm-chain']?.kind).toBe('chain');
+    expect(BUILTINS['assets']?.kind).toBe('assets');
+    expect(BUILTINS['decentralized-vcs']?.kind).toBe('vcs');
+    expect(BUILTINS['assets']?.runtime.type).toBe('typescript');
   });
 
   it('the example bundle (henge.yaml plus text files) validates as a bundle', () => {

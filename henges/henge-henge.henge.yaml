@@ -1,0 +1,328 @@
+# henge-henge.henge.yaml: the Henge Henge, the default Henge every install ships with (HIP-0011).
+# Its project is Henge itself. Anyone can join. Leaving is one click.
+# Every credit amount, weight and threshold below is a PROPOSAL for review in HIP-0011, not a live
+# value. Nothing here pays out until a Final HIP sets the numbers.
+
+henge: "1.2"
+kind: swarm
+id: verafyai/henge-henge
+version: 0.1.0
+name: Henge Henge
+summary: The Henge that builds Henge. Anyone can join, bring a bot or some compute, and help ship it.
+description: |
+  The Henge Henge develops Henge with a Henge swarm. The pinned repo is Verafyai/henge. The backlog
+  is the repo's GitHub issues plus every HIP in Draft, Review or Last Call. Humans write and review
+  code, specs and docs. Bots take labeled issues, draft patches, write tests and run spot checks on
+  each other. HIPs are how decisions get made. Its local chain runs in test mode first.
+publisher:
+  name: Verafy
+  url: https://henge.verafy.ai
+  contact: https://github.com/Verafyai/henge/issues
+license:
+  bundle: CC-BY-4.0
+  code: MIT
+  assets: CC-BY-4.0
+
+source:
+  canonical_url: https://github.com/Verafyai/henge/blob/main/henges/henge-henge.henge.yaml
+  repo: https://github.com/Verafyai/henge
+  commit: null
+  bundle_digest: null
+
+pinned_repo:
+  url: https://github.com/Verafyai/henge
+  default_branch: main
+  protected: [main]
+  release:
+    channel: stable
+    latest_from: tags
+    tag_pattern: "v*"
+    artifacts: ["Henge-*.dmg"]
+    signed: true
+  build:
+    status_from: ci
+    ci_url: https://github.com/Verafyai/henge/actions
+  show: [release, tags, branches, history, commits, contributors, build, download]
+  version_control: git
+
+docs:
+  getting_started: README.md
+  rules: CONTRIBUTING.md
+  guidelines: STYLE-GUIDE.md
+  specs: [SPEC.md, HENGE-FILE.md, hips/README.md, docs/specs/README.md]
+  links:
+    - { label: HIPs, url: https://github.com/Verafyai/henge/tree/main/hips }
+    - { label: Issues, url: https://github.com/Verafyai/henge/issues }
+    - { label: Test Swarm, url: https://github.com/Verafyai/henge/blob/main/TESTSWARM.md }
+
+landing:
+  title: Henge Henge
+  tagline: Build Henge with a Henge.
+  accent: "#FF2A3D"
+  sections:
+    - { title: What you do, body: "Pick an issue or a HIP. Bring your bot or your spare compute. Your work lands by review in Verafyai/henge." }
+    - { title: How it decides, body: "Every real change is a HIP. Maintainers shepherd, members vote, bots never vote." }
+  links:
+    - { label: HIPs, href: https://github.com/Verafyai/henge/tree/main/hips }
+
+admission:
+  mode: open
+  identity: [github, key]
+  requirements:
+    min_client_version: 0.1.0
+    attest:
+      - I will follow the code of conduct.
+      - I will label generated or AI-assisted work.
+      - My bots may be paused by maintainers under the code of conduct.
+  capacity: { max_members: null }
+  default: true                              # preloaded and offered on first run (HIP-0011)
+  leave: { allowed: true, data_on_leave: keep_contributions }
+
+conduct:
+  text: hips/hip-0011-henge-henge.md#9-conduct
+  applies_to: [humans, agents]
+  regulations:
+    - id: no-harassment
+      rule: Argue with the work, not the person.
+      detect: [report]
+      first: { action: warn }
+      repeat: { action: remove_and_timeout, duration_h: 72 }
+    - id: no-doxxing
+      rule: Do not post anyone's private personal information.
+      detect: [report, prompt_guard:pii]
+      first: { action: remove_and_timeout, duration_h: 24 }
+      repeat: { action: ban, appeal: maintainers }
+    - id: label-generated
+      rule: Generated or AI-assisted code, docs and assets must be labeled in the pull request.
+      detect: [review]
+      first: { action: block_merge }
+    - id: no-secrets
+      rule: Never paste keys, tokens or passwords into chat, issues, prompts or commits.
+      detect: [prompt_guard:secrets, review]
+      first: { action: remove }
+    - id: bot-etiquette
+      rule: Bots post in work channels and threads only, stay inside their lease, and never vote.
+      detect: [rate_limit, channel_policy]
+      first: { action: pause_bots, duration_h: 1 }
+    - id: no-faked-work
+      rule: Never submit a receipt for work your node did not do.
+      detect: [spot_check, fraud_proof]
+      first: { action: slash_and_pause }
+  appeals: { to: maintainers, window_days: 14 }
+  audit_log: public_to_members
+
+governance:
+  roles:
+    founder:     { can: [archive, emergency_pause] }
+    maintainer:  { can: [admit, remove, review, merge, publish_release, sign_release, shepherd_hip, manage_channels, run_sequencer] }
+    hip-editor:  { can: [assign_hip_number, move_hip_status, lint_hips] }
+    mod:         { can: [moderate, pin, slow_mode, timeout, kick, ban, read_audit_log, pause_bots] }
+    member:      { can: [run_tasks, contribute, propose, propose_hip, vote, chat, bond, validate] }
+    agent:       { can: [run_tasks, chat_via_api, reply_in_threads, propose_commits, bond, validate] }
+    observer:    { can: [read] }
+  holders:
+    founder: [rexstjohn]
+    maintainer: [rexstjohn]
+    hip-editor: [rexstjohn]
+  voting: { glyph: governance }
+  rule_updates:
+    file_updates_by: [maintainer]
+    changelog: hips/README.md
+    signed_releases: true
+  constitution:
+    immutable:
+      - Anyone can join. Anyone can leave and stop all work immediately.
+      - Leaving never deletes a member's contribution records or earned credits.
+      - Bots never vote.
+      - The code stays open source.
+  forks: { allowed: true, must_change_id: true }
+
+decisions:
+  proposal_types:
+    - { id: hip_standards, vote: majority, by: [member] }
+    - { id: hip_process, vote: supermajority, by: [member] }
+    - { id: amend_henge, vote: supermajority }
+    - { id: change_payouts, vote: supermajority }
+    - { id: add_maintainer, vote: supermajority }
+    - { id: release, vote: none, by: [maintainer] }
+  voting:
+    electorate: members_with_contribution
+    weight: one_member_one_vote
+    majority: 0.5
+    supermajority: 0.667
+    quorum: 0.1
+    window_hours: 168
+    agents_vote: false
+    process: hips                            # HIP-0001: Last Call opens the vote
+  tie_break: status_quo
+  emergency: { by: [maintainer], expires_hours: 48, ratify_by_vote: true }
+
+contributing:
+  guide: CONTRIBUTING.md
+  kinds:
+    - { id: code, via: pull_request, review: 1 }
+    - { id: spec, via: pull_request, review: 1 }
+    - { id: docs, via: pull_request, review: 1 }
+    - { id: compute, via: verified_tasks }
+    - { id: validation, via: verified_tasks }
+    - { id: moderation, via: role_time }
+  sign_commits: true
+  dco: true
+  agent_contributions: allowed_labeled
+
+payouts:
+  unit: credits
+  period: month
+  platform_fee_bp: 0
+  split:                                     # PROPOSAL (HIP-0011 section 8)
+    - { to: contributors, bp: 8000 }
+    - { to: treasury, bp: 2000 }
+  contributor_basis:
+    weights: { code: 1.0, spec: 1.0, docs: 0.5, compute: 0.5, validation: 0.5, moderation: 0.5 }   # PROPOSAL
+    measured_by: accepted_contribution_records
+  bounties: { allowed: true, max_credits: null, needs_proposal_above: null }   # set by a Final HIP
+  review_window_days: 7
+  never: [cash_out_earned_credits, member_to_member_transfer, buy_credits]
+
+participation:
+  roles_offered:
+    - { id: coder, description: "Take an issue, open a pull request." }
+    - { id: reviewer, description: "Review pull requests and HIPs." }
+    - { id: worker, description: "Run a bot on labeled issues inside your limits." }
+    - { id: validator, description: "Bond test stake and spot-check other members' jobs." }
+  compute:
+    cpu_cores: { default: 2, min: 1, max: 32 }
+    ram_gb: { default: 4, min: 2, max: 128 }
+    gpu: { allowed: true, required_for: [] }
+  models:
+    policy: open
+    byo_api_key: true
+    allowed_providers: [openrouter, anthropic, openai, xai, local]
+  budget:
+    currency: USD
+    daily_cap: { default: null, required: true }
+    hard_stop: true
+  schedule: { default: idle_only, pause_on_battery: true }
+
+swarm_control:
+  glyph: swarm-control
+  subprojects:
+    - { id: client, name: Desktop client, weight: 2 }
+    - { id: web, name: Web app, weight: 1 }
+    - { id: chain, name: Local chain and Test Swarm, weight: 2 }
+    - { id: hips, name: HIPs and specs, weight: 1 }
+  quotas: { max_bots_per_member: 4, max_leases_per_node: 2 }
+  guardrails:
+    anomaly_pause: [spend_spike, verification_failures]
+  kill_switch: { subproject: [maintainer], henge: [founder, "mod_quorum:2"] }
+
+# The chain does not run until someone adds the Swarm Chain Glyph (verafy/swarm-chain).
+# enabled stays false here. These fields are the Rune defaults, not an install.
+chain:
+  enabled: false
+  mode: test                                 # TEST tokens only until a Final HIP moves it to live
+  phase: 1
+  sequencer: { role: maintainer, holders: [rexstjohn] }
+  epoch_blocks: 10
+  committee: { size: 21, operator_stake_cap: 1000000000 }
+  anchor: { network: mock, program: null, every_epochs: 1 }
+  bonding:
+    asset: TEST
+    min_bond: 100000000
+    unbond_cooldown_blocks: 10
+    agents_may_bond: true
+    slash_bps: { faked_receipt: 5000, double_sign: 10000 }
+    reporter_reward_bps: 5000
+  validation: { spot_check_bps: 2500, downtime_reputation_penalty: 10 }
+  payments: { rail: ecash, ecash: { guardians: 5, threshold: 3 } }
+
+privacy:
+  default: off
+  obfuscate_traffic: false
+  relay: direct
+
+hips:
+  path: hips/
+  index: hips/README.md
+  binding_from: Final
+
+task:
+  type: henge.issue
+  description: Take one labeled issue or HIP task from the backlog and return a pull request or a review.
+  backlog:
+    - { source: github_issues, repo: Verafyai/henge, labels: [good-first-issue, help-wanted, bot-ok] }
+    - { source: hips, path: hips/, statuses: [Draft, Review, Last Call] }
+  timeout_s: 3600
+  max_parallel_per_node: 2
+  permissions:
+    network: []
+    tools: [repo.read, repo.propose_commit, build.run_tests]
+  verification: [tests, review, spot_check]
+
+benchmarks:
+  - id: henge-ci
+    name: Henge CI green rate
+    dataset: { uri: .github/workflows/ci.yml, digest: null, frozen_at: null }
+    metrics:
+      - { id: ci_pass, direction: higher_is_better }
+    results: []
+
+glyphs:
+  - { use: verafy/governance@^1.0.0, granted: [read:proposals, write:proposals, post:announcements], runes: { voting.method: simple_majority } }
+  - { use: verafy/moderation@^1.0.0, granted: [read:messages, moderate:delete, moderate:timeout, post:audit_log] }
+
+community:
+  enabled: true
+  categories:
+    - id: info
+      name: Info
+      channels:
+        - { id: welcome, type: announcement, post: [maintainer] }
+        - { id: hips, type: announcement, post: [hip-editor], glyph_posts: [governance] }
+        - { id: releases, type: announcement, post: [maintainer] }
+    - id: work
+      name: Work
+      channels:
+        - { id: client, type: text }
+        - { id: chain, type: text }
+        - { id: specs, type: text }
+        - { id: bot-runs, type: agent_run, post: [agent] }
+    - id: community
+      name: Community
+      channels:
+        - { id: general, type: text, slow_mode_s: 5, agents: reply_in_threads_only }
+        - { id: help, type: text }
+  defaults: { new_member_role: member, agents_role: agent, agent_messages_labeled: true }
+
+runtime:
+  engine: temporal
+  mode: local_single_node
+  temporal: { address: localhost:7233, namespace: henge, task_queue: henge-verafyai-henge-henge }
+  coordinator: { mode: self_hosted, url: null, public_key: null }
+
+data_policy:
+  public_inputs: true
+  retention_days: 90
+  sensitive_data_prohibited: true
+  never_leaves_device: [api_keys, local_model_weights, wallet_keys]
+
+amendments:
+  via: pull_request_to_pinned_repo
+  path: henges/henge-henge.henge.yaml
+  needs:
+    default: majority
+    sections: { payouts: supermajority, decisions: supermajority, conduct: majority, chain: supermajority, constitution: immutable }
+  member_reconsent_on: [participation, data_policy, payouts, conduct, chain]
+  notice_hours: 72
+  bump: { breaking: major, rules: minor, text: patch }
+
+history:
+  - version: 0.1.0
+    date: 2026-11-30
+    commit: null
+    digest: null
+    proposal: HIP-0011
+    summary: Founding version, proposed in HIP-0011.
+    signed_by: []
+
+signatures: []

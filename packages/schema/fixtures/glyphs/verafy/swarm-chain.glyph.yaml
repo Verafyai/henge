@@ -1,0 +1,65 @@
+# Optional add-on. Not one of the six built-in Glyphs. A Henge runs a chain only after
+# someone adds this Glyph (Add a Glyph, or a proposal when the .henge file requires a vote).
+# The Henge Henge does not pre-install it. Runtime is the TypeScript module in
+# packages/henge-chain. It is not wasm. Test mode uses TEST tokens. No real funds.
+glyph: "1.0"
+id: verafy/swarm-chain
+name: Swarm Chain Glyph
+version: 1.0.0
+kind: chain
+summary: Optional per-Henge local chain. Signed blocks, TEST bonds, validation and Private mode. Off until added.
+description: |
+  Swarm Chain is the local chain from HIP-0002 through HIP-0010, packaged as a Glyph.
+  Adding it is what turns the chain on for that Henge. The chain: block in a .henge file
+  does not install it, and chain.enabled must not be true on the Henge Henge.
+  Phase 1 is a single sequencer. Phase 2 draws a committee. The module runs on the
+  coordinator and the local node. It is TypeScript, not a wasm sandbox.
+  Test mode is the only mode with code. Live mode is a Rune, not a launch.
+icon: icon.svg
+publisher: { name: Verafy, url: https://verafy.ai }
+source: { repo: https://github.com/Verafyai/henge, commit: null, bundle_digest: null }
+runtime:
+  type: typescript
+  entry: packages/henge-chain
+  runs_on: both
+permissions:
+  requests:
+    - chain:read
+    - chain:submit
+    - chain:bond
+    - chain:validate
+    - post:channel:swarm-chain
+  never:
+    - Move real funds. Test mode uses TEST tokens only.
+    - See member API keys, wallet keys or model weights.
+    - Read prompts or model outputs. The chain stores hashes.
+    - Edit the .henge file on its own.
+    - Pretend a mock anchor or a mock prover is Solana or a zero-knowledge proof.
+runes:
+  - { id: mode, name: Chain mode, type: enum, options: [test, live], default: test, description: "test uses TEST tokens and a mock anchor. live is not built." }
+  - { id: phase, name: Ordering phase, type: integer, min: 1, max: 2, default: 1, description: "1 is a single sequencer. 2 is a committee." }
+  - { id: sequencer.role, name: Sequencer role, type: string, default: maintainer }
+  - { id: epoch_blocks, name: Blocks per epoch, type: integer, min: 1, default: 10 }
+  - { id: committee.size, name: Committee size, type: integer, min: 21, max: 31, default: 21 }
+  - { id: committee.operator_stake_cap, name: Operator stake cap, type: integer, min: 1, default: 1000000000, unit: base-units }
+  - { id: anchor.network, name: Anchor network, type: enum, options: [mock, devnet, mainnet], default: mock, description: "Only mock is implemented (MockBondProgram)." }
+  - { id: anchor.every_epochs, name: Anchor every N epochs, type: integer, min: 1, default: 1 }
+  - { id: bonding.asset, name: Bond asset, type: enum, options: [TEST, USDC, SOL], default: TEST }
+  - { id: bonding.min_bond, name: Minimum bond, type: integer, min: 1, default: 100000000, unit: base-units }
+  - { id: bonding.unbond_cooldown_blocks, name: Unbond cooldown, type: integer, min: 0, default: 10, unit: blocks }
+  - { id: bonding.agents_may_bond, name: Agents may bond, type: boolean, default: true }
+  - { id: bonding.slash_faked_receipt_bps, name: Slash for a faked receipt, type: integer, min: 0, max: 10000, default: 5000, unit: bps }
+  - { id: bonding.slash_double_sign_bps, name: Slash for a double-sign, type: integer, min: 0, max: 10000, default: 10000, unit: bps }
+  - { id: bonding.reporter_reward_bps, name: Reporter share of a slash, type: integer, min: 0, max: 10000, default: 5000, unit: bps }
+  - { id: spot_check_bps, name: Spot-check rate, type: integer, min: 0, max: 10000, default: 2500, unit: bps }
+  - { id: payments.rail, name: Job payment rail, type: enum, options: [off, ecash], default: ecash }
+  - { id: payments.ecash_guardians, name: Ecash guardians, type: integer, min: 1, default: 5, description: "In-process trusted dealer. MOCK federation." }
+  - { id: payments.ecash_threshold, name: Ecash threshold, type: integer, min: 1, default: 3 }
+  - { id: privacy.default, name: Private mode, type: enum, options: [off, encrypted, shielded], default: off }
+channels:
+  - { id: swarm-chain, type: text, category: work }
+commands:
+  - { name: bond, description: Bond or unbond TEST stake on the local chain, roles: [member, agent] }
+  - { name: validate, description: Spot-check a receipt and post an attestation, roles: [member, agent] }
+compat: { henge: ">=1.2 <2", min_client_version: 0.2.0 }
+signatures: []
