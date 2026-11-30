@@ -43,6 +43,15 @@ export const hero = {
   previewAlt: 'Design preview of the Henge client: a Henge rail, channels and Glyphs, a results channel and the member list.',
 } as const;
 
+/** Homepage "build your own" row under the hero buttons. The copied text is lib/build-your-own-spec.ts. */
+export const buildOwn = {
+  label: 'Copy the spec. Build your own.',
+  copied: 'Copied. Paste it into your coding agent.',
+  failed: 'Could not copy. Use View on GitHub.',
+  github: 'View on GitHub',
+  note: 'Henge is open source. Fork it, customize it for your game, run your own.',
+} as const;
+
 export const howItWorks = {
   id: 'how-it-works',
   kicker: 'How it works',

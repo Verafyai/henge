@@ -220,6 +220,15 @@ body:has(.hg) {
   font-size: 12.5px;
   margin-top: 14px;
 }
+.hg-build-own {
+  margin: 26px auto 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--hg-line);
+  max-width: 640px;
+}
+.hg .hg-btn-copy {
+  min-width: 300px;
+}
 .hg-shot {
   margin: 56px auto 0;
   max-width: 1120px;

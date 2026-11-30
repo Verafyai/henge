@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { community, finalCta, previewLabel, glyphs, hengeFile, hero, howItWorks, meta, science } from '@/lib/henge-landing-copy';
 import { DownloadArrow, GlyphIcon, HengeMark } from './chrome';
+import { CopySpecButton } from './copy-spec-button';
 
 export const metadata: Metadata = { title: { absolute: meta.title }, description: meta.description };
 
@@ -35,6 +36,7 @@ export default function Landing() {
             </a>
           </div>
           <p className="hg-note">{hero.note}</p>
+          <CopySpecButton />
           <Preview src="/henge/design-preview-client.png" alt={hero.previewAlt} caption={hero.previewCaption} className="hg-hide-sm" eager />
         </div>
       </div>
