@@ -13,7 +13,7 @@
  */
 import { unsigned, verifyBody } from './crypto';
 import { digest } from './hash';
-import { outputHash, promptHash, type ModelRegistry, type PromptStore } from './model';
+import { outputHash, promptHash, type Model, type ModelRegistry, type PromptStore } from './model';
 import type { ChainState, FraudProof } from './types';
 
 export type StaticCheck = { ok: true; offender: string; evidenceKey: string } | { ok: false; reason: string };
@@ -67,4 +67,17 @@ export async function verifyFraudProof(
   }
   if (first === r.outputHash) return { fraud: false, reason: 'rerun matches the receipt', rerunOutputHash: first };
   return { fraud: true, reason: 'rerun output differs from the receipt', rerunOutputHash: first };
+}
+
+/**
+ * One validator's rerun. A deterministic model is a single run. A non-deterministic model must
+ * agree with itself. If its two runs differ, the caller asks a second validator instead of
+ * calling fraud. One noisy rerun is not a slash.
+ */
+export async function rerunForCheck(model: Model, prompt: string, seed: number, maxTokens: number): Promise<{ status: 'hash'; outputHash: string } | { status: 'escalate' }> {
+  const first = outputHash((await model.run(prompt, seed, maxTokens)).text);
+  if (model.deterministic) return { status: 'hash', outputHash: first };
+  const second = outputHash((await model.run(prompt, seed, maxTokens)).text);
+  if (first !== second) return { status: 'escalate' };
+  return { status: 'hash', outputHash: first };
 }

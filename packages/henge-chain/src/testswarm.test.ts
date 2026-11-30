@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { runCommand } from './commands';
+import { scheduledLeader } from './committee';
+import { scriptedModel } from './model';
 import { replay } from './sequencer';
 import { HENGE_HENGE_ID, TestSwarm } from './testswarm';
 
@@ -71,6 +74,66 @@ describe('Test Swarm (HIP-0008)', () => {
     await ticks(s, 1);
     expect(s.seq.state.members['member-1']!.bonded).toBe(150_000_000);
     expect(s.seq.state.members['member-2']!.active).toBe(false);
+  });
+
+  it('rotates the phase 2 block proposer after the committee is drawn', async () => {
+    const s = new TestSwarm({ members: 8, agents: 0, ecash: false, jobsPerTick: 0 });
+    s.auto = false;
+    await ticks(s, 18);
+    const rotated = s.seq.blocks.filter((b) => b.header.height > 10);
+    expect(rotated.length).toBeGreaterThan(3);
+    expect(rotated.some((b) => b.header.proposer !== 'host')).toBe(true);
+    expect(replay(s.params, s.seq.blocks, s.seq.opts.keys.pubkey).ok).toBe(true);
+    const leaders = rotated.map((b) => b.header.proposer);
+    expect(new Set(leaders).size).toBeGreaterThan(1);
+    expect(scheduledLeader([], 'seed', 1)).toBeNull();
+  });
+
+  it('withdraws matured unbonding through the command', async () => {
+    const s = new TestSwarm({ members: 2, agents: 0, ecash: false, phase: 1, params: { unbondCooldownBlocks: 0 } });
+    s.auto = false;
+    await ticks(s, 2);
+    s.unbond('member-1', 50);
+    await ticks(s, 1);
+    expect(runCommand(s, 'withdraw member-1')).toBe('withdraw queued');
+    await ticks(s, 1);
+    expect(s.seq.state.members['member-1']!.withdrawable).toBeGreaterThan(0);
+    expect(s.snapshot().members.find((m) => m.id === 'member-1')!.withdrawableTest).toBeGreaterThan(0);
+  });
+
+  it('escalates a noisy model to a second validator and slashes only when that rerun is stable', async () => {
+    const noisy = new TestSwarm({
+      members: 4,
+      agents: 0,
+      ecash: false,
+      phase: 1,
+      params: { spotCheckBps: 10_000 },
+      model: scriptedModel(['worker', 'a', 'b', 'c', 'd']),
+    });
+    noisy.auto = false;
+    for (const m of noisy.members.values()) m.cheater = true;
+    await ticks(noisy, 2);
+    await noisy.submitJob('one prompt');
+    await ticks(noisy, 2);
+    expect(noisy.log.some((l) => l.text.includes('second validator is also noisy'))).toBe(true);
+    expect(noisy.snapshot().members.every((m) => m.slashedTest === 0)).toBe(true);
+
+    const caught = new TestSwarm({
+      members: 4,
+      agents: 0,
+      ecash: false,
+      phase: 1,
+      params: { spotCheckBps: 10_000 },
+      model: scriptedModel(['worker', 'a', 'b', 'caught', 'caught', 'caught', 'caught']),
+    });
+    caught.auto = false;
+    for (const m of caught.members.values()) m.cheater = true;
+    await ticks(caught, 2);
+    await caught.submitJob('one prompt');
+    await ticks(caught, 3);
+    expect(caught.log.some((l) => l.text.includes('escalating to a second validator'))).toBe(true);
+    expect(caught.log.some((l) => l.kind === 'fraud' && l.text.includes('verifier says fraud'))).toBe(true);
+    expect(caught.snapshot().members.some((m) => m.slashedTest > 0)).toBe(true);
   });
 
   it('agents are refused on HIP votes', async () => {

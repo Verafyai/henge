@@ -89,7 +89,12 @@ packfile.
 - Test-mode git objects, signed commits, signed ref log, protected-branch refusal, peer copy that re-hashes: REAL, tested.
 - Large-file pointers when Assets is installed: REAL, tested.
 - Encryption at rest when Private mode is on: REAL, tested.
-- CRDT notes, libp2p, forge push, SSH signature wrappers: NOT DONE. GitHub is a recorded remote and is not contacted.
+- CRDT notes: REAL. Two authors merge to the same text. It is not a full editor.
+- Local forge push: REAL. Objects move to another member. Protected `main` still needs a passed
+  Governance proposal. GitHub is not contacted.
+- SSH signatures: REAL. `gpg.format ssh` armor (namespace `git`) verifies with ssh-keygen, and
+  ssh-keygen signatures verify here.
+- libp2p: NOT DONE. GitHub is a recorded remote and is not contacted.
 
 <!-- spec-overlay:append:4 -->
 When the Version Control Glyph is installed, the pinned repo also shows a History view of the signed ref log ([HIP-0014](hips/hip-0014-decentralized-vcs.md)). GitHub stays a conventional remote. The Glyph is not installed by default.
@@ -134,7 +139,7 @@ Glyph manifests are checked by `packages/schema/src/glyph-v1.schema.json`. A Gly
 
 From [HIP-0014](hips/hip-0014-decentralized-vcs.md). Optional Glyph `verafy/decentralized-vcs`. Not installed by default.
 
-Git stays the interface. Commits and ref moves are signed with node keys. A signed, append-only ref log decides what `main` is, under the Henge's governance: a protected branch does not move without a passed Governance proposal. Peers replicate objects and check the hash. Forges, including GitHub, stay conventional remotes and mirrors. Large binaries are pointer files into the Assets Glyph when that Glyph is also installed. CRDT mode for notes is not built.
+Git stays the interface. Commits and ref moves are signed with node keys. A signed, append-only ref log decides what `main` is, under the Henge's governance: a protected branch does not move without a passed Governance proposal. Peers replicate objects and check the hash. A local push to another member follows the same rule. Forges, including GitHub, stay conventional remotes and are not contacted. Large binaries are pointer files into the Assets Glyph when that Glyph is also installed. Notes can merge with a small CRDT. SSH signatures use the git namespace and check against ssh-keygen. libp2p is not built.
 
 The history view sits with the pinned repo at `/repo` and stays closed until the Glyph is added.
 

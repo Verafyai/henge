@@ -8,6 +8,7 @@ export const TESTSWARM_HELP = `commands:
   offline <id> | online <id>
   bond <id> <TEST>       bond more test stake
   unbond <id> <TEST>     start unbonding
+  withdraw <id>          move matured unbonding and free TEST balance to withdrawable
   job [prompt]           submit a test inference job
   cheat <id>             that member fakes its next receipt; watch the fraud proof and slash
   doublesign             the sequencer signs two headers; a member reports it
@@ -20,7 +21,7 @@ export const TESTSWARM_HELP = `commands:
 
 export function runCommand(swarm: TestSwarm, line: string): string {
   const [cmd, a, b] = line.trim().split(/\s+/);
-  const needsId = ['remove', 'offline', 'online', 'bond', 'unbond', 'cheat'];
+  const needsId = ['remove', 'offline', 'online', 'bond', 'unbond', 'withdraw', 'cheat'];
   if (cmd && needsId.includes(cmd) && !swarm.members.has(a ?? '')) return `no member "${a ?? ''}". Members: ${[...swarm.members.keys()].join(', ')}`;
   switch (cmd) {
     case 'help':
@@ -40,6 +41,9 @@ export function runCommand(swarm: TestSwarm, line: string): string {
     case 'unbond':
       swarm.unbond(a!, Number(b));
       return 'unbond queued';
+    case 'withdraw':
+      swarm.withdraw(a!);
+      return 'withdraw queued';
     case 'job':
       void swarm.submitJob(line.trim().slice(4).trim() || undefined);
       return 'job queued';

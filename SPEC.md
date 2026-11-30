@@ -85,7 +85,7 @@ Discord-style layout: Henge rail on the left, channels and Glyphs, main view, me
 
 From [HIP-0011](hips/hip-0011-henge-henge.md).
 
-On first run the client and the web app offer the Henge Henge: open membership, pinned repo Verafyai/henge, backlog from GitHub issues and HIPs. Swarm Chain, Assets and Version Control are not installed there. "Not now" hides the offer. Leaving is one click. Joining inside the desktop client waits on .henge 1.2 support in its resolver.
+On first run the client and the web app offer the Henge Henge: open membership, pinned repo Verafyai/henge, backlog from GitHub issues and HIPs. Swarm Chain, Assets and Version Control are not installed there. "Not now" hides the offer. Leaving is one click. The desktop Join button reviews the bundled .henge 1.2 file inside the client.
 
 ## 4. The pinned repo
 
@@ -180,7 +180,7 @@ Detail: [`docs/specs/SWARM-CONTROL.md`](docs/specs/SWARM-CONTROL.md).
 
 From [HIP-0014](hips/hip-0014-decentralized-vcs.md). Optional Glyph `verafy/decentralized-vcs`. Not installed by default.
 
-Git stays the interface. Commits and ref moves are signed with node keys. A signed, append-only ref log decides what `main` is, under the Henge's governance: a protected branch does not move without a passed Governance proposal. Peers replicate objects and check the hash. Forges, including GitHub, stay conventional remotes and mirrors. Large binaries are pointer files into the Assets Glyph when that Glyph is also installed. CRDT mode for notes is not built.
+Git stays the interface. Commits and ref moves are signed with node keys. A signed, append-only ref log decides what `main` is, under the Henge's governance: a protected branch does not move without a passed Governance proposal. Peers replicate objects and check the hash. A local push to another member follows the same rule. Forges, including GitHub, stay conventional remotes and are not contacted. Large binaries are pointer files into the Assets Glyph when that Glyph is also installed. Notes can merge with a small CRDT. SSH signatures use the git namespace and check against ssh-keygen. libp2p is not built.
 
 The history view sits with the pinned repo at `/repo` and stays closed until the Glyph is added.
 
@@ -190,7 +190,7 @@ Detail: [`docs/specs/DECENTRALIZED-VERSION-CONTROL.md`](docs/specs/DECENTRALIZED
 
 From [HIP-0013](hips/hip-0013-asset-stream.md), which is the Assets Glyph named in section 5. It is optional and not installed until a Henge adds `verafy/assets`.
 
-Content-defined chunks addressed by BLAKE3, signed asset manifests with license and provenance (human, generated or mixed, with model, seed and prompt hashes, never the raw secrets), locks for unmergeable files, review states, packs that builds consume, and a takedown path. Git holds small pointer files. Chunks can be pinned on a member. An S3-compatible seed exists as a mock. Peer transfer in production (libp2p) is not built. The test view is `/assets`, and it stays closed until the Glyph is added.
+Content-defined chunks addressed by BLAKE3, signed asset manifests with license and provenance (human, generated or mixed, with model, seed and prompt hashes, never the raw secrets), locks for unmergeable files, review states, packs that builds consume, and a takedown path. Git holds small pointer files. Chunks can be pinned on a member. A local S3-compatible seed speaks SigV4 in Node tests. The browser preview keeps bytes in memory. Peer transfer in production (libp2p) is not built. C2PA is not built. A derivation license check covers a fixed SPDX table, not full SPDX expressions. A pin can be paid with test ecash. The test view is `/assets`, and the desktop Assets view stays closed until the Glyph is added.
 
 Detail: [`docs/specs/DECENTRALIZED-ASSET-MANAGEMENT.md`](docs/specs/DECENTRALIZED-ASSET-MANAGEMENT.md).
 
@@ -288,7 +288,7 @@ A Henge that adds the Glyph runs a small chain: signed blocks, state roots, one 
 
 From [HIP-0003](hips/hip-0003-swarm-validation.md).
 
-Spot-check reruns use a fixed seed. A faked receipt and a sequencer double-sign are fraud proofs. The reporter is paid part of the slash. Liveness is reputation. A second validator for non-deterministic models is not built.
+Spot-check reruns use a fixed seed. A faked receipt and a sequencer double-sign are fraud proofs. The reporter is paid part of the slash. Liveness is reputation. A non-deterministic model escalates to a second validator in test mode. One noisy rerun does not slash.
 
 ## 21. Bonding and slashing
 
@@ -300,25 +300,25 @@ Bond, unbond, cooldown and slashing run on the local chain in TEST tokens. The S
 
 From [HIP-0005](hips/hip-0005-ecash.md).
 
-Optional micropayments use threshold blind BLS signatures: issue, reissue, redeem, and a second spend is refused. The federation is one process with a trusted dealer (MOCK). A distributed key generation ceremony is not built.
+Optional micropayments use threshold blind BLS signatures: issue, reissue, redeem, and a second spend is refused. The mint key is a Feldman verifiable secret sharing ceremony: each guardian holds a share and the joint secret is not stored. Guardians still run in one test process. Host-to-host consensus is not built.
 
 ## 23. Committee rotation
 
 From [HIP-0006](hips/hip-0006-committee-rotation.md).
 
-Phase 2 draws 21 to 31 seats from bonded members, with an operator stake cap. Finality is one or two rounds of aggregated BLS signatures. The draw is an ed25519 signature used as a VRF, not RFC 9381. Leader rotation on the checkpoint is not built.
+Phase 2 draws 21 to 31 seats from bonded members, with an operator stake cap. Finality is one or two rounds of aggregated BLS signatures. The draw is an ed25519 signature used as a VRF, not RFC 9381. After the draw, block proposers rotate through the committee. View change for an offline leader is not built.
 
 ## 24. Bond panel
 
 From [HIP-0007](hips/hip-0007-bonding-ui.md).
 
-The bond, stake and validate panel reads the real local chain, and only after Swarm Chain is added. Withdraw has a transaction and no button yet. The desktop panel is not built.
+The bond, stake and validate panel reads the real local chain, and only after Swarm Chain is added. Bond, Unbond and Withdraw are buttons on the web chain view and on the desktop chain view. Live-mode wallets are not built.
 
 ## 25. Test Swarm
 
 From [HIP-0008](hips/hip-0008-test-swarm.md).
 
-`pnpm henge:testswarm` runs the Glyph as a harness: simulated members, TEST tokens, a deterministic model, a REPL, and `--blocks` which replays the chain and fails on a mismatch. It does not install the Glyph into a Henge.
+`pnpm henge:testswarm` installs the Swarm Chain Glyph on an in-memory copy of the Henge Henge, then runs simulated members, TEST tokens, a deterministic model, a REPL, and `--blocks` which replays the chain and fails on a mismatch. `chain.enabled` stays false. The file on disk is not changed.
 
 ## 26. Block visualizer
 

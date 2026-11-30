@@ -12,9 +12,10 @@ pnpm install
 pnpm henge:testswarm
 ```
 
-That starts 5 members, 2 bonded agents and the host sequencer on the
-[Henge Henge](hips/hip-0011-henge-henge.md), in phase 2 (committee finality) with ecash on and
-Private mode off. Type `help`.
+That installs the Swarm Chain Glyph on an in-memory copy of the
+[Henge Henge](hips/hip-0011-henge-henge.md) (`chain.enabled` stays false; the file on disk is not
+changed), then starts 5 members, 2 bonded agents and the host sequencer, in phase 2 (committee
+finality) with ecash on and Private mode off. Type `help`.
 
 Options:
 
@@ -52,6 +53,7 @@ the event log. Everything says TEST.
 | Add a bonded agent | `add agent` | Tagged AGENT. It validates, never votes. |
 | Bond more | `bond member-1 50` | Bonded goes up next block |
 | Unbond | `unbond member-1 50` | Unbonding with an unlock height. Still slashable. |
+| Withdraw | `withdraw member-1` | Matured unbonding and the free TEST balance become withdrawable. |
 | Go offline | `offline member-3` | Reputation drops at the next epoch edge. Stake doesn't. |
 | Leave | `remove member-3` | Whole bond enters cooldown |
 | Submit a job | `job write a haiku about stone` | Job, receipt, sometimes a spot check |
@@ -82,8 +84,9 @@ Sample run (`cheat member-2` and `private shielded` typed at block 4):
 | Chain, blocks, state roots, signatures, replay | REAL |
 | Spot checks, fraud proofs, slashing | REAL |
 | Committee draw, stake cap, BLS finality | REAL (the VRF is ed25519-based, not RFC 9381) |
+| Leader rotation | REAL after the committee is drawn. View change is NOT DONE |
 | Bonding, cooldown, claims, escape hatch | REAL rules, MOCK Solana program |
-| Ecash | REAL threshold blind signatures, one process, trusted dealer |
+| Ecash | REAL threshold blind signatures. Feldman DKG, no dealer. One test process |
 | Private mode encryption, padding, batching | REAL |
 | Shielded pool, commitments, nullifiers | REAL |
 | Zero-knowledge proofs | MOCK (`TrustedMockProver`) |

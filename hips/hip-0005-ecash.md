@@ -61,9 +61,9 @@ block log. Ecash moves small payments off the chain and hides the link between i
 
 - Threshold blind BLS signatures, issue, reissue with change, redeem, double-spend refusal,
   offline guardians below threshold: REAL crypto, tested.
-- Federation runs in one process with a trusted dealer for key shares. MOCK of a real
-  distributed federation. Reserve is a counter, not a Solana account.
-- Distributed key generation, guardian networking, consensus between guardians: NOT DONE.
+- Feldman VSS key generation: REAL, tested. No trusted dealer. The joint secret is not stored.
+  Parties run in one test process.
+- Guardian networking and consensus between hosts: NOT DONE. Reserve is a counter, not a Solana account.
 - Slashing guardians for double-sign: NOT DONE.
 
 ## Open questions
@@ -76,5 +76,5 @@ block log. Ecash moves small payments off the chain and hides the link between i
 
 From [HIP-0005](hips/hip-0005-ecash.md).
 
-Optional micropayments use threshold blind BLS signatures: issue, reissue, redeem, and a second spend is refused. The federation is one process with a trusted dealer (MOCK). A distributed key generation ceremony is not built.
+Optional micropayments use threshold blind BLS signatures: issue, reissue, redeem, and a second spend is refused. The mint key is a Feldman verifiable secret sharing ceremony: each guardian holds a share and the joint secret is not stored. Guardians still run in one test process. Host-to-host consensus is not built.
 <!-- /spec-overlay -->

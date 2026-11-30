@@ -19,6 +19,7 @@ function setup(over: Partial<ChainParams> = {}, n = 4) {
   const seq = new Sequencer({ params, id: 'host', keys: testKeys('host'), program, models, prompts });
   const host = new MemberClient('host', seq.opts.keys);
   const members = Array.from({ length: n }, (_, i) => MemberClient.test(`m${i}`));
+  for (const c of [host, ...members]) seq.registerSigner(c.id, c.keys);
   return { params, program, model, models, prompts, seq, host, members };
 }
 

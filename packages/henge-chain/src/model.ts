@@ -36,6 +36,24 @@ export function mockGenerate(modelId: string, prompt: string, seed: number, maxT
   return { text: out.join(' '), tokens: n };
 }
 
+/**
+ * A non-deterministic model whose outputs are a script. Tests use it for the second-validator
+ * path. Each `run` consumes the next line. Past the end it repeats the last line.
+ */
+export function scriptedModel(script: string[], id = 'scripted-nd'): Model {
+  let i = 0;
+  return {
+    id,
+    digest: digest({ model: id, kind: 'scripted', version: 1 }),
+    deterministic: false,
+    run: async () => {
+      const text = script[Math.min(i, Math.max(0, script.length - 1))] ?? '';
+      i++;
+      return { text, tokens: 1 };
+    },
+  };
+}
+
 export function mockModel(id = 'henge-mock-1'): Model {
   return {
     id,

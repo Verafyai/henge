@@ -27,6 +27,12 @@ export type Route =
   | { name: 'home' }
   /** One joined or created Henge, at a channel. */
   | { name: 'henge'; key: string; channel?: string }
+  /** Local chain, only after the Swarm Chain Glyph is added. */
+  | { name: 'henge-chain'; key: string }
+  /** Assets view, only after the Assets Glyph is added. */
+  | { name: 'henge-assets'; key: string }
+  /** Repo history, only after the Version Control Glyph is added. */
+  | { name: 'henge-repo'; key: string }
   /** Henge settings: overview, channels, roles, members, the .henge file, a Glyph's Runes, moderation. */
   | { name: 'henge-settings'; key: string; section: HengeSettingsSection; glyph?: string; channel?: string }
   /** Join by link: paste, invite card, participation. From "+" or henge://add?url=. Never joins by itself. */

@@ -12,6 +12,7 @@ import { MemberClient } from './client';
 import { COMMITTEE_MAX, COMMITTEE_MIN } from './committee';
 import { testKeys } from './crypto';
 import { EcashWallet, Federation } from './ecash';
+import { rerunForCheck } from './fraud';
 import { sha256Hex } from './hash';
 import { mockGenerate, mockModel, ModelRegistry, outputHash, PromptStore, type Model } from './model';
 import { Batcher, DirectRelay, openText, sealText, ShieldedWallet, TrustedMockProver, type PrivacyLevel } from './private';
@@ -153,6 +154,7 @@ export class TestSwarm {
 
   private addRaw(m: SimMember) {
     this.members.set(m.id, m);
+    this.seq.registerSigner(m.id, m.client.keys);
     this.program.faucet(m.id, 1_000 * T);
     this.program.deposit(m.id, m.id, 600 * T);
     void this.seq.submit(m.client.join());
@@ -216,6 +218,14 @@ export class TestSwarm {
     if (!m) return;
     void this.seq.submit(m.client.unbond(Math.round(amountTest * T)));
     this.note('bond', `${id} requests unbond of ${amountTest} TEST`);
+  }
+
+  /** Queue a withdraw of matured unbonding stake and the free TEST balance. */
+  withdraw(id: string): void {
+    const m = this.members.get(id);
+    if (!m) return;
+    void this.seq.submit(m.client.withdraw());
+    this.note('bond', `${id} requests withdraw`);
   }
 
   /** Arm a cheat: this member fakes its next receipt. A validator will catch it. */
@@ -311,16 +321,32 @@ export class TestSwarm {
       const v = validators[Math.floor(this.rand() * validators.length)];
       if (!v) continue;
       const prompt = this.prompts.get(j.job.promptHash)!;
-      const rerun = outputHash((await this.model.run(prompt, j.job.seed, j.job.maxTokens)).text);
+      let checker = v;
+      let pass = await rerunForCheck(this.model, prompt, j.job.seed, j.job.maxTokens);
+      if (pass.status === 'escalate') {
+        const second = validators.find((m) => m.id !== v.id);
+        this.note('check', `${v.id} reruns disagree on ${e.jobId}; escalating to a second validator`);
+        if (!second) {
+          this.note('check', `no second validator for ${e.jobId}; no slash`);
+          continue;
+        }
+        pass = await rerunForCheck(this.model, prompt, j.job.seed, j.job.maxTokens);
+        if (pass.status === 'escalate') {
+          this.note('check', `${second.id} second validator is also noisy on ${e.jobId}; no slash`);
+          continue;
+        }
+        checker = second;
+      }
+      const rerun = pass.outputHash;
       const agrees = rerun === j.receipt!.outputHash;
-      await this.seq.submit(v.client.attest(e.jobId, rerun, agrees));
+      await this.seq.submit(checker.client.attest(e.jobId, rerun, agrees));
       this.stats.checks++;
       if (agrees) this.stats.checksPassed++;
-      this.note('check', `${v.id}${v.agent ? ' (agent)' : ''} reran ${e.jobId}: ${agrees ? 'match' : 'MISMATCH'}`);
+      this.note('check', `${checker.id}${checker.agent ? ' (agent)' : ''} reran ${e.jobId}: ${agrees ? 'match' : 'MISMATCH'}`);
       if (!agrees) {
-        const { verdict } = await this.seq.submit(v.client.fraud({ kind: 'faked_receipt', receipt: j.receipt!, rerunOutputHash: rerun }));
+        const { verdict } = await this.seq.submit(checker.client.fraud({ kind: 'faked_receipt', receipt: j.receipt!, rerunOutputHash: rerun }));
         this.stats.frauds++;
-        this.note('fraud', `${v.id} posts a fraud proof against ${j.worker}: verifier says ${verdict?.fraud ? 'fraud' : 'no fraud'}`);
+        this.note('fraud', `${checker.id} posts a fraud proof against ${j.worker}: verifier says ${verdict?.fraud ? 'fraud' : 'no fraud'}`);
         this.pendingCheats.delete(`job:${e.jobId}`);
         const w = this.members.get(j.worker);
         if (w) w.cheater = false;
@@ -422,11 +448,12 @@ export class TestSwarm {
     await this.shieldedTraffic();
     if (this.doubleSignNext && this.seq.head) {
       this.doubleSignNext = false;
+      const signer = this.seq.head.header.proposer;
       const forged = this.seq.equivocate();
-      const reporter = [...this.members.values()].find((m) => m.id !== 'host' && m.online)!;
-      await this.seq.submit(reporter.client.fraud({ kind: 'double_sign', signer: 'host', a: this.seq.head.header, b: forged }));
+      const reporter = [...this.members.values()].find((m) => m.id !== signer && m.online)!;
+      await this.seq.submit(reporter.client.fraud({ kind: 'double_sign', signer, a: this.seq.head.header, b: forged }));
       this.stats.frauds++;
-      this.note('fraud', `${reporter.id} posts a double-sign proof against the sequencer`);
+      this.note('fraud', `${reporter.id} posts a double-sign proof against ${signer}`);
     }
     const voters = [...this.members.values()].map((m) => ({ id: m.id, blsSecretKey: m.client.keys.blsSecretKey, online: m.online }));
     const t0 = Date.now();
@@ -469,6 +496,9 @@ export class TestSwarm {
         break;
       case 'unbond_requested':
         this.note('bond', `${e.member} unbonding ${e.amount / T} TEST, unlocks at height ${e.unlockHeight}`);
+        break;
+      case 'withdraw_ready':
+        this.note('bond', `${e.member} can withdraw ${e.amount / T} TEST`);
         break;
       default:
         break;
@@ -523,6 +553,7 @@ export class TestSwarm {
           unbondingTest: (s?.unbonding.reduce((a, u) => a + u.amount, 0) ?? 0) / T,
           unlockHeight: s?.unbonding[0]?.unlockHeight ?? null,
           balanceTest: (s?.balance ?? 0) / T,
+          withdrawableTest: (s?.withdrawable ?? 0) / T,
           reputation: s?.reputation ?? 0,
           rewardsTest: (s?.rewards ?? 0) / T,
           slashedTest: (s?.slashed ?? 0) / T,

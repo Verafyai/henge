@@ -96,8 +96,9 @@ within 14 days.
 
 - Web: `/chain` shows a join banner until the user joins, picks "Not now" or leaves. Join and
   Leave are local and immediate.
-- Desktop client: Your Henges and the empty state show a "Join the Henge Henge" card. Today it
-  opens the web view, because the client's resolver doesn't read .henge 1.2 files yet (planned).
+- Desktop client: Your Henges and the empty state show a "Join the Henge Henge" card. Join opens
+  the in-client review of the bundled .henge 1.2 file (`henge://default`). It does not open the
+  browser.
 - `shouldOfferDefaultHenge(joined, prefs)` decides, shared by both.
 
 ### 11. Governance
@@ -111,8 +112,8 @@ kept, bots never vote, code stays open) can't be amended.
 
 - The .henge file with a schema test against v1.2: REAL.
 - Default offer logic, web banner with Join, Not now and Leave: REAL.
-- Desktop card: REAL, but joining inside the client is NOT DONE (needs .henge 1.2 in the client
-  resolver).
+- Desktop card and in-client join of the bundled 1.2 file: REAL, tested. The resolver checks the
+  file with the 1.2 schema. Swarm Chain, Assets and Version Control are not in that file.
 - Swarm Chain is not in the Henge Henge `glyphs` list, and `chain.enabled` is false: REAL.
 - Henge Henge in the Test Swarm CLI: REAL. The swarm's Henge id is the Henge Henge. The CLI is a harness, not an install.
 - Credits and payouts: NOT DONE. Numbers are proposals.
@@ -128,7 +129,7 @@ kept, bots never vote, code stays open) can't be amended.
 
 From [HIP-0011](hips/hip-0011-henge-henge.md).
 
-On first run the client and the web app offer the Henge Henge: open membership, pinned repo Verafyai/henge, backlog from GitHub issues and HIPs. Swarm Chain, Assets and Version Control are not installed there. "Not now" hides the offer. Leaving is one click. Joining inside the desktop client waits on .henge 1.2 support in its resolver.
+On first run the client and the web app offer the Henge Henge: open membership, pinned repo Verafyai/henge, backlog from GitHub issues and HIPs. Swarm Chain, Assets and Version Control are not installed there. "Not now" hides the offer. Leaving is one click. The desktop Join button reviews the bundled .henge 1.2 file inside the client.
 <!-- /spec-overlay -->
 
 <!-- spec-overlay:end -->

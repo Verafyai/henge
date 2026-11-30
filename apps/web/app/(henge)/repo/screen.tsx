@@ -47,7 +47,7 @@ export function RepoScreen() {
       <div className="cx-wrap">
         <p className="cx-kicker">// PINNED REPO <span className="cx-test">TEST</span></p>
         <h1>Repo history</h1>
-        <p className="cx-muted">Signed commits and a signed ref log. A protected branch does not move without a passed Governance proposal. CRDT notes are not built.</p>
+        <p className="cx-muted">Signed commits and a signed ref log. A protected branch does not move without a passed Governance proposal. Notes can merge in the library. This view shows commit history. GitHub is not contacted.</p>
         <button
           type="button"
           className="cx-btn cx-btn-primary"

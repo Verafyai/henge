@@ -10,16 +10,16 @@
  * - Spending is a reissue: the federation checks the signature, marks the note's nonce spent and
  *   blind-signs fresh notes for the payee. A second spend of the same note fails.
  *
- * Simplifications, marked planned in HIP-0005: keys come from a trusted dealer (no DKG), guardians
- * run in one process (no consensus between them), and the reserve is a counter, not Lightning or a
- * Solana stablecoin vault.
+ * The mint key is a Feldman DKG (dkg.ts): each guardian holds a share, and the joint secret is
+ * not stored. Guardians still run in one test process. There is no host-to-host consensus, and
+ * the reserve is a counter, not Lightning or a Solana stablecoin vault.
  */
 import { bls12_381 } from '@noble/curves/bls12-381.js';
+import { feldmanDkg } from './dkg';
 import { bytesToHex, hexToBytes, sha256Hex, utf8 } from './hash';
 
 const bls = bls12_381.longSignatures;
 const Fr = bls12_381.fields.Fr;
-const G1 = bls12_381.G1.Point;
 const G2 = bls12_381.G2.Point;
 const DST = 'HENGE-ECASH-V1';
 
@@ -80,18 +80,9 @@ export class Federation {
     if (t < 1 || t > n) throw new Error('bad threshold');
     this.guardians = Array.from({ length: n }, (_, k) => ({ index: k + 1, online: true, shares: new Map() }));
     for (const d of denoms) {
-      // Trusted-dealer Shamir split of the mint key for this denomination.
-      const coeffs = Array.from({ length: t }, randScalar);
-      this.mintKeys.set(d, G1.BASE.multiply(coeffs[0]!).toHex());
-      for (const g of this.guardians) {
-        let y = 0n;
-        let xp = 1n;
-        for (const c of coeffs) {
-          y = Fr.add(y, Fr.mul(c, xp));
-          xp = Fr.mul(xp, BigInt(g.index));
-        }
-        g.shares.set(d, y);
-      }
+      const dealt = feldmanDkg(n, t);
+      this.mintKeys.set(d, dealt.publicKey);
+      for (const g of this.guardians) g.shares.set(d, dealt.shares.get(g.index)!);
     }
   }
 

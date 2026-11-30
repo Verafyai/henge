@@ -6,7 +6,7 @@ import { parse } from 'yaml';
 import { assetStreamStatus } from './assets';
 import { vcsStatus } from './vcs';
 import { HENGE_HENGE, seedHenges, shouldOfferDefaultHenge } from './default-henge';
-import { swarmChainInstalled } from './swarm-chain-glyph';
+import { installOptionalGlyph, SWARM_CHAIN_GLYPH, swarmChainInstalled } from './swarm-chain-glyph';
 
 const root = resolve(__dirname, '../../..');
 const schema = JSON.parse(readFileSync(resolve(root, 'schemas/henge-v1.2.schema.json'), 'utf8'));
@@ -33,8 +33,22 @@ describe('.henge 1.2 schema', () => {
     expect(swarmChainInstalled(['verafy/governance@^1.0.0'])).toBe(false);
     expect(swarmChainInstalled(['verafy/swarm-chain@^1.0.0'])).toBe(true);
     expect(assetStreamStatus().storesBytes).toBe(true);
-    expect(assetStreamStatus().s3).toBe('MOCK');
-    expect(vcsStatus().crdt).toBe('NOT DONE');
+    expect(assetStreamStatus().s3).toBe('REAL');
+    expect(vcsStatus().crdt).toBe('REAL');
+    expect(vcsStatus().libp2p).toBe('NOT DONE');
+  });
+
+  it('installs Swarm Chain in memory without setting chain.enabled', () => {
+    const doc = load(HENGE_HENGE.path) as { chain: { enabled: boolean }; glyphs: { use: string }[] };
+    expect(doc.chain.enabled).toBe(false);
+    expect(swarmChainInstalled(doc.glyphs.map((g) => g.use))).toBe(false);
+    const next = installOptionalGlyph(doc, SWARM_CHAIN_GLYPH, ['chain:read', 'chain:submit', 'chain:bond', 'chain:validate']);
+    expect(next.installed).toBe(true);
+    expect(next.doc.chain.enabled).toBe(false);
+    expect(swarmChainInstalled((next.doc.glyphs ?? []).map((g) => g.use))).toBe(true);
+    expect(installOptionalGlyph(next.doc, SWARM_CHAIN_GLYPH, ['chain:read']).installed).toBe(false);
+    const disk = load(HENGE_HENGE.path) as { glyphs: { use: string }[] };
+    expect(swarmChainInstalled(disk.glyphs.map((g) => g.use))).toBe(false);
   });
 
   it('validates the modding example with chain, privacy and hips', () => {

@@ -5,7 +5,10 @@
  * commits and ref moves signed with the node ed25519 key, an append-only signed ref log,
  * protected-branch refusal without a passed governance decision, peer copy that re-hashes.
  * GitHub is recorded as a conventional remote name. It is not contacted.
- * NOT DONE: CRDT notes, libp2p, forge push, SSH `gpg.format` wrappers, DHT.
+ * REAL: local forge push between members (protected main still needs a passed proposal).
+ * REAL: SSH signature armor in sshsig.ts (namespace `git`), checked with ssh-keygen.
+ * REAL: CRDT notes in crdt.ts.
+ * NOT DONE: libp2p. GitHub is a recorded remote and is not contacted.
  */
 import { sha1 } from '@noble/hashes/legacy.js';
 import { signBody, verifyBody } from './crypto';
@@ -183,6 +186,25 @@ export class Repo {
     return out;
   }
 
+  /**
+   * Push objects and move `ref` on a member-hosted remote. A protected ref still needs a passed
+   * Governance proposal. `githubRemote` is not contacted.
+   */
+  pushTo(peer: Repo, ref: string, opts: { secretKey: Uint8Array; pubkey: string; decision?: GovernanceDecision; atRestKey?: Uint8Array }): RefLogEntry {
+    const commit = this.head(ref);
+    if (!commit) throw new Error(`no local ${ref}`);
+    for (const [hash] of this.objects) {
+      const plain = this.readObject(hash, opts.atRestKey);
+      if (!plain) continue;
+      if (!peer.objects.has(hash)) {
+        peer.objects.set(hash, plain.slice());
+        peer.encrypted.delete(hash);
+      }
+    }
+    for (const [hash, view] of this.commits) if (!peer.commits.has(hash)) peer.commits.set(hash, view);
+    return peer.moveRef({ ref, commit, secretKey: opts.secretKey, pubkey: opts.pubkey, ...(opts.decision ? { decision: opts.decision } : {}) });
+  }
+
   /** Copy objects and accepted ref-log entries. Every object is re-hashed. */
   replicateTo(peer: Repo, atRestKey?: Uint8Array): { objects: number } {
     let n = 0;
@@ -238,12 +260,13 @@ function stripSig(entry: RefLogEntry): Omit<RefLogEntry, 'sig'> {
   return rest;
 }
 
-export function vcsStatus(): { state: 'REAL'; crdt: 'NOT DONE'; libp2p: 'NOT DONE'; forgePush: 'NOT DONE'; note: string } {
+export function vcsStatus(): { state: 'REAL'; crdt: 'REAL'; libp2p: 'NOT DONE'; forgePush: 'REAL'; ssh: 'REAL'; note: string } {
   return {
     state: 'REAL',
-    crdt: 'NOT DONE',
+    crdt: 'REAL',
     libp2p: 'NOT DONE',
-    forgePush: 'NOT DONE',
-    note: 'Test-mode git objects, signed commits and the signed ref log are real. CRDT notes, libp2p and forge push are NOT DONE. GitHub is a recorded remote, not contacted.',
+    forgePush: 'REAL',
+    ssh: 'REAL',
+    note: 'Local forge push, CRDT notes and SSH signatures are tested. libp2p is NOT DONE. GitHub is a recorded remote, not contacted.',
   };
 }

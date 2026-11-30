@@ -13,6 +13,7 @@ import {
   hengeBundleDigest,
   parseGlyph,
   parseGlyphUse,
+  validateHenge12,
   planRuneChanges,
   resolveHenge,
   validateHenge,
@@ -37,6 +38,7 @@ import type {
   RunePlanView,
 } from '../shared/henge';
 import exampleSource from '../../../../packages/schema/fixtures/henge/valid/example.henge.yaml?raw';
+import hengeHengeSource from '../../../../henges/henge-henge.henge.yaml?raw';
 
 const glyphSources = import.meta.glob('../../../../packages/schema/fixtures/glyphs/verafy/*.glyph.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
@@ -55,6 +57,11 @@ export function builtinGlyphs(): GlyphManifestV1[] {
 }
 
 export const keyOf = (id: string) => id.replace('/', '--');
+
+function holderName(h: HengeV1): string {
+  const holders = h.governance.holders as Record<string, string[] | undefined>;
+  return holders.owner?.[0] ?? holders.founder?.[0] ?? 'owner';
+}
 const fail = (code: string, message: string): HengeResolveView => ({ ok: false, code, message, issues: [{ code, path: '', message }] });
 
 /** Accepts a `.henge` URL, a `henge://add?url=` link or an invite link and returns the URL to fetch. */
@@ -68,6 +75,7 @@ export function hengeLinkTarget(input: string): { url: string } | { error: Henge
     return { error: fail('bad_url', 'That is not a link. Paste a .henge URL, an invite link or a henge://add link.') };
   }
   if (u.protocol === 'henge:') {
+    if (u.hostname === 'default' && (u.pathname === '' || u.pathname === '/') && u.search === '') return { url: 'henge://default' };
     const inner = u.hostname === 'add' ? u.searchParams.get('url') : null;
     if (!inner || [...u.searchParams.keys()].some((k) => k !== 'url')) return { error: fail('bad_link', 'Only henge://add?url=<.henge link> links can add a Henge.') };
     return hengeLinkTarget(inner);
@@ -123,7 +131,9 @@ export class HengeLibrary {
 
   private load(r: Record_): LocalHenge | null {
     try {
-      const v = validateHenge(parseYaml(readFileSync(r.file, 'utf8')), { glyphManifests: builtinGlyphs() });
+      const value = parseYaml(readFileSync(r.file, 'utf8'));
+      const opts = { glyphManifests: builtinGlyphs() };
+      const v = (value as { henge?: string }).henge === '1.2' ? validateHenge12(value, opts) : validateHenge(value, opts);
       return v.ok ? { ...r, henge: v.henge } : null;
     } catch {
       return null;
@@ -157,10 +167,29 @@ export class HengeLibrary {
     return r && existsSync(r.file) ? readFileSync(r.file, 'utf8') : null;
   }
 
+  private async remember(url: string, text: string, v: ReturnType<typeof validateHenge12>): Promise<HengeResolveView> {
+    if (!v.ok) return { ok: false, code: 'invalid', message: 'This .henge file did not pass the checks.', issues: v.issues };
+    const files = new Map([['henge.yaml', new TextEncoder().encode(text)]]);
+    const digest = await hengeBundleDigest(files);
+    const key = keyOf(v.henge.id);
+    const view = {
+      ok: true as const,
+      url,
+      henge: v.henge,
+      unchecked: v.unchecked,
+      pin: { url, commit: null, etag: null, bundle_digest: digest, version: v.henge.version },
+      existingKey: this.records().some((x) => x.key === key) ? key : null,
+    };
+    this.resolved.set(url, { ...view, text });
+    if (this.resolved.size > 10) this.resolved.delete(this.resolved.keys().next().value!);
+    return view;
+  }
+
   async resolve(input: string): Promise<HengeResolveView> {
     const t = hengeLinkTarget(input);
     if ('error' in t) return t.error;
     const url = t.url;
+    if (url === 'henge://default') return this.remember(url, hengeHengeSource, validateHenge12(parseYaml(hengeHengeSource), { glyphManifests: builtinGlyphs() }));
     let text: string;
     let view: Extract<HengeResolveView, { ok: true }>;
     if (url.startsWith('file:')) {
@@ -258,7 +287,7 @@ export class HengeLibrary {
     issues.push(...checkGlyphGrant({ glyph, granted: input.granted, memberCount: h.status === 'owner' ? 1 : 2, votePassed: false }).filter((i) => i.code !== 'scope_requires_vote'));
     const role = this.actorRole(h);
     const canAdd = (h.henge.governance.roles[role]?.can ?? []).includes('add_glyph');
-    const needsVote = h.henge.governance.rule_updates.vote_required_for.includes('glyphs.add');
+    const needsVote = (h.henge.governance.rule_updates.vote_required_for ?? []).includes('glyphs.add');
     const gatedVote = checkGlyphGrant({ glyph, granted: input.granted, memberCount: h.status === 'owner' ? 1 : 2, votePassed: false }).some((i) => i.code === 'scope_requires_vote');
     if (needsVote || gatedVote) return { mode: 'propose', reason: 'Adding this Glyph needs a member vote under your current rules.', issues };
     if (canAdd && h.status === 'owner') return { mode: 'add', reason: 'You can add this Glyph directly.', issues };
@@ -275,7 +304,7 @@ export class HengeLibrary {
     const next: HengeV1 = structuredClone(h.henge);
     next.glyphs = [
       ...(next.glyphs ?? []),
-      { use: `${glyph.id}@^${glyph.version}`, source: glyph.source?.repo ?? glyph.publisher.url, digest: null, added_by: next.governance.holders.owner[0] ?? 'owner', granted: [...input.granted] },
+      { use: `${glyph.id}@^${glyph.version}`, source: glyph.source?.repo ?? glyph.publisher.url, digest: null, added_by: holderName(next), granted: [...input.granted] },
     ];
     ensureGlyphChannels(next, glyph, input.granted);
     return this.rewrite(h, next);
@@ -283,7 +312,8 @@ export class HengeLibrary {
 
   private rewrite(h: LocalHenge, next: HengeV1): { ok: true; henge: LocalHenge; mode: 'added' } | { ok: false; issues: IssueView[] } {
     next.version = bumpPatch(next.version);
-    const v = validateHenge(next, { glyphManifests: builtinGlyphs() });
+    const opts = { glyphManifests: builtinGlyphs() };
+    const v = next.henge === '1.2' ? validateHenge12(next, opts) : validateHenge(next, opts);
     if (!v.ok) return { ok: false, issues: v.issues };
     this.writeAtomic(h.file, stringifyYaml(v.henge));
     return { ok: true, mode: 'added', henge: { ...h, henge: v.henge } };

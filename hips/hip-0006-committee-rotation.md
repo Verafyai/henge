@@ -59,8 +59,10 @@ Unchanged from HIP-0002. In live mode the checkpoint should carry the certificat
 - BLS keys with proof of possession, aggregate votes, one and two round certificates, certificate
   verification: REAL, tested.
 - The VRF is an ed25519 signature hash, not RFC 9381 ECVRF. Deterministic and verifiable, but not
-  a standard VRF. Swap planned.
-- Committee members still trust one block producer. Leader rotation and view change: NOT DONE.
+  a standard VRF. Left as is on purpose.
+- Leader rotation: REAL. After a committee exists, each block is signed by `H(epochSeed, height)`
+  mod the committee, and replay rejects a different proposer. View change when that leader is
+  offline: NOT DONE.
 - Certificate on Solana checkpoints: NOT DONE.
 
 ## Open questions
@@ -73,5 +75,5 @@ Unchanged from HIP-0002. In live mode the checkpoint should carry the certificat
 
 From [HIP-0006](hips/hip-0006-committee-rotation.md).
 
-Phase 2 draws 21 to 31 seats from bonded members, with an operator stake cap. Finality is one or two rounds of aggregated BLS signatures. The draw is an ed25519 signature used as a VRF, not RFC 9381. Leader rotation on the checkpoint is not built.
+Phase 2 draws 21 to 31 seats from bonded members, with an operator stake cap. Finality is one or two rounds of aggregated BLS signatures. The draw is an ed25519 signature used as a VRF, not RFC 9381. After the draw, block proposers rotate through the committee. View change for an offline leader is not built.
 <!-- /spec-overlay -->

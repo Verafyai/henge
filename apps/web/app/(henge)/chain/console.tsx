@@ -379,8 +379,11 @@ export function ChainConsole() {
                   <button type="button" className="cx-btn cx-btn-ghost" onClick={() => void cmd(`unbond ${me} ${amount}`)}>
                     Unbond
                   </button>
+                  <button type="button" className="cx-btn cx-btn-ghost" onClick={() => void cmd(`withdraw ${me}`)}>
+                    Withdraw
+                  </button>
                 </div>
-                <p className="cx-fine">Unbonding waits out a cooldown and stays slashable until it ends. Test mode: TEST tokens from a faucet on a mock Solana program. Real bonds are planned (HIP-0004).</p>
+                <p className="cx-fine">Unbonding waits out a cooldown and stays slashable until it ends. Withdraw moves matured unbonding stake and the free TEST balance to withdrawable. Test mode: TEST tokens from a faucet on a mock Solana program.</p>
               </>
             ) : null}
           </section>
