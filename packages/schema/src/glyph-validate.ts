@@ -82,7 +82,12 @@ export function checkRuneValue(rune: RuneV1, value: unknown, path: string, ctx: 
       break;
     case 'integer':
       if (!Number.isInteger(value)) bad('a whole number');
-      else range(value as number);
+      else {
+        range(value as number);
+        // HIP-0015: jury sizes are odd so a majority is a single remedy, not a tie.
+        if ((rune.id === 'judiciary.jury_size' || rune.id === 'judiciary.appeal_jury_size') && (value as number) % 2 === 0)
+          out.push({ code: 'rune_not_odd', path, message: `Rune ${rune.id} must be an odd number.` });
+      }
       break;
     case 'percent':
       if (!isNum(value) || value < 0 || value > 1) bad('a fraction from 0 to 1');

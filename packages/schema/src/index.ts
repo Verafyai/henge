@@ -1,4 +1,5 @@
 export * from './canonical';
+export * from './governance';
 export * from './glyph-validate';
 export * from './henge-ajv';
 export * from './henge-archive';

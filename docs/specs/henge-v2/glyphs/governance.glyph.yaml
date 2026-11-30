@@ -24,6 +24,13 @@ runes:
   - { id: voting.period_hours, name: Voting period, type: integer, min: 1, max: 720, unit: hours, default: 72 }
   - { id: voting.eligible, name: Who can vote, type: roles, default: [maintainer, member] }
   - { id: proposals.who_can_open, name: Who can propose, type: roles, default: [maintainer, member], change_requires: maintainer }
+  - { id: leadership.style, name: Leadership style, type: enum, options: [direct_democracy, constitutional_monarchy, computation_weighted], default: direct_democracy }
+  - { id: leadership.monarch, name: Monarch, type: string }
+  - { id: voting.weight_cap, name: Weight cap, type: percent, min: 0.05, max: 0.5, default: 0.05 }
+  - { id: judiciary.enforcement, name: Judiciary enforcement, type: enum, options: [enforced, unenforced], default: enforced }
+  - { id: judiciary.jury_size, name: Jury size, type: integer, min: 3, max: 15, default: 5 }
+  - { id: judiciary.appeal_jury_size, name: Appeal jury size, type: integer, min: 5, max: 21, default: 9 }
+  - { id: judiciary.documents, name: Jury documents, type: list, options: [constitution, henge_file, code_of_conduct, filing_and_evidence, contribution_records, hips], default: [constitution, filing_and_evidence] }
 channels:
   - { id: proposals, type: announcement, category: info }
 commands:

@@ -18,6 +18,7 @@ import { AssetsView, ChainView, RepoView } from './glyph-views';
 import { EmptyState, HomeFrame, UserSettings, YourHenges } from './home';
 import { AddHengePage } from './join';
 import { ProfileSetup, SignInScreen } from './onboarding';
+import { GovernancePage } from './governance';
 import { HengeSettings } from './settings';
 import { Frame, HengeColumn, MemberList, ProfilePopover, TitleStrip } from './shell';
 import './henge.css';
@@ -90,6 +91,12 @@ function Routes() {
       if (route.name === 'henge-chain') return <ChainView h={h} />;
       if (route.name === 'henge-assets') return <AssetsView h={h} />;
       return <RepoView h={h} />;
+    }
+    case 'henge-governance': {
+      const h = henges.data?.find((x) => x.key === route.key);
+      return h ? (
+        <Frame column={<HengeColumn h={h} />} main={<GovernancePage h={h} />} right={<MemberList hengeKey={h.key} />} />
+      ) : null;
     }
     case 'henge-settings': {
       const h = henges.data?.find((x) => x.key === route.key);

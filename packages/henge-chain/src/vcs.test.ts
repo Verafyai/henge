@@ -23,6 +23,15 @@ describe('Version Control Glyph test repo', () => {
     });
     expect(a.repo.verifyCommit(commit.hash, a.keys.pubkey)).toBe(true);
     expect(() => a.repo.moveRef({ ref: 'refs/heads/main', commit: commit.hash, secretKey: a.keys.secretKey, pubkey: a.keys.pubkey })).toThrow(/passed Governance/);
+    expect(() =>
+      a.repo.moveRef({
+        ref: 'refs/heads/main',
+        commit: commit.hash,
+        secretKey: a.keys.secretKey,
+        pubkey: a.keys.pubkey,
+        decision: { proposal: 'prop-failed', passed: false },
+      }),
+    ).toThrow(/passed Governance/);
     const moved = a.repo.moveRef({
       ref: 'refs/heads/main',
       commit: commit.hash,
