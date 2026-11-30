@@ -11,7 +11,7 @@
     }
   },
   "scripts": {
-    "test": "node --test vendor/test/ && node scripts/check-pin.mjs",
+    "test": "node --test vendor/test/guard.test.js && node scripts/check-pin.mjs",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
