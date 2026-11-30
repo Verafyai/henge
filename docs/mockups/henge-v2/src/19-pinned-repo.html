@@ -1,0 +1,130 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--page:#050506;--rail:#050506;--side:#0b0b0c;--main:#111214;--panel:#0d0d0f;--raise:#16171a;--line:#26272b;--line2:#3a3b40;--ink:#e6e8eb;--muted:#9a9ea6;--faint:#6b6e75;--brand:#e11d2e;--accent:#ff2a3d;--ok:#3fd0a8;--pending:#e0b862;--info:#8fb4ff;--violet:#b69cff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:var(--page);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-size:14px}
+h1,h2,h3,.display{font-family:'Chakra Petch',sans-serif;font-weight:700;letter-spacing:.01em}
+.mono{font-family:'JetBrains Mono',monospace}
+.kicker{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}.kicker b{color:var(--accent);font-weight:600}
+.muted{color:var(--muted)}.faint{color:var(--faint)}
+.row{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:8px;font-weight:600;font-size:14px;border:1px solid transparent;white-space:nowrap}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:0 6px 24px rgba(225,29,46,.25)}
+.btn.ghost{border-color:var(--line2);color:var(--ink)}
+.btn.quiet{background:var(--raise);color:var(--ink)}
+.btn.lg{height:50px;padding:0 26px;font-size:15px;border-radius:10px}
+.ex{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.14em;color:var(--pending);border:1px solid rgba(224,184,98,.45);border-radius:4px;padding:1px 5px;vertical-align:middle;text-transform:uppercase;font-weight:500;line-height:1.5}
+.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.1em;border-radius:4px;padding:1px 5px;text-transform:uppercase;vertical-align:middle;font-weight:600}
+.tag.agent{background:rgba(143,180,255,.14);color:var(--info)} .tag.glyph{background:rgba(255,42,61,.14);color:#ff7a85} .tag.human{background:rgba(63,208,168,.12);color:var(--ok)}
+.note{position:absolute;bottom:8px;right:14px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.12em;color:#55575d;text-transform:uppercase;z-index:50}
+.input{display:flex;align-items:center;gap:10px;height:44px;border:1px solid var(--line2);border-radius:8px;background:#08080a;padding:0 14px;color:var(--ink)}
+.check{width:18px;height:18px;border-radius:5px;border:1px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+.check.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.toggle{width:40px;height:22px;border-radius:999px;background:var(--line2);position:relative;flex:none}.toggle.on{background:var(--brand)}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}.toggle.on::after{left:21px}
+.seg{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}.seg div{flex:1;padding:9px 12px;font-size:13px;color:var(--muted);border-right:1px solid var(--line2);text-align:center}.seg div:last-child{border-right:0}.seg div.on{background:rgba(255,42,61,.12);color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.slider{height:4px;background:var(--line);border-radius:4px;position:relative;margin:12px 0 4px}.slider i{position:absolute;left:0;top:0;height:4px;background:var(--accent);border-radius:4px}.slider b{position:absolute;top:-6px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+/* client shell */
+.shell{display:grid;grid-template-columns:72px 248px 1fr 248px;height:100vh;position:relative}
+.rail{background:var(--rail);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;border-right:1px solid #121316}
+.hicon{position:relative;width:48px;height:48px;border-radius:50%;background:var(--raise);display:flex;align-items:center;justify-content:center;font-family:'Chakra Petch';font-weight:700;font-size:15px;color:var(--ink)}
+.hicon.sel{border-radius:15px;background:#2a0f13;color:#ff9aa3;box-shadow:inset 0 0 0 1px rgba(255,42,61,.5)}
+.hicon .pip{position:absolute;left:-12px;width:4px;border-radius:0 4px 4px 0;background:var(--ink)}
+.hicon.sel .pip{height:36px} .hicon .pip.s{height:8px}
+.hicon.add{color:var(--ok);font-size:24px;font-family:Inter;font-weight:400}
+.rail .sep{width:32px;height:2px;background:var(--line);border-radius:2px}
+.badge{position:absolute;bottom:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--brand);color:#fff;font:600 10px Inter;display:flex;align-items:center;justify-content:center;border:3px solid var(--rail);padding:0 3px}
+.side{background:var(--side);display:flex;flex-direction:column;border-right:1px solid #141518}
+.side-head{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #18191c;font-weight:600;font-size:15px}
+.cat{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;padding:18px 16px 6px;display:flex;justify-content:space-between}
+.ch{display:flex;align-items:center;gap:8px;margin:1px 8px;padding:6px 8px;border-radius:6px;color:var(--muted);font-size:14.5px}
+.ch.sel{background:var(--raise);color:var(--ink)} .ch .hash{color:var(--faint);font-size:17px;width:16px;text-align:center}
+.ch.unread{color:var(--ink);font-weight:600}
+.me{margin-top:auto;height:56px;background:#08080a;display:flex;align-items:center;gap:10px;padding:0 10px;border-top:1px solid #141518}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12px 'Chakra Petch';flex:none;position:relative}
+.av .st{position:absolute;bottom:-2px;right:-2px;width:12px;height:12px;border-radius:50%;border:3px solid var(--panel)}
+.main{background:var(--main);display:flex;flex-direction:column;min-width:0}
+.main-head{height:52px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid #1c1d21;font-weight:600}
+.msgs{flex:1;padding:14px 22px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.msg{display:flex;gap:14px}.msg .av{width:40px;height:40px;font-size:13px}
+.msg .who{font-weight:600;font-size:14.5px}.msg .time{color:var(--faint);font-size:11.5px;margin-left:6px}
+.msg .body{color:#d3d6da;line-height:1.5;margin-top:3px;font-size:14.5px}
+.embed{margin-top:8px;border-left:3px solid var(--accent);background:var(--panel);border-radius:4px 8px 8px 4px;padding:12px 14px;max-width:560px}
+.composer{margin:0 22px 22px;height:46px;border-radius:10px;background:#1a1b1e;display:flex;align-items:center;padding:0 16px;color:var(--faint);gap:12px}
+.members{background:var(--panel);padding:8px 8px;border-left:1px solid #141518}
+.mem{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:6px;font-size:14px;color:var(--muted)}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:20}
+.modal{background:#111214;border:1px solid var(--line);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+
+.repo-card{margin:14px 18px 0;border:1px solid rgba(255,42,61,.35);border-radius:12px;background:linear-gradient(135deg,rgba(255,42,61,.10),rgba(255,42,61,.02) 60%),var(--panel);padding:16px 18px}
+.repo-top{display:flex;align-items:center;gap:14px}
+.repo-name{font-family:'Chakra Petch';font-weight:700;font-size:20px}
+.pinlabel{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.16em;color:#ff7a85;text-transform:uppercase}
+.kv{display:flex;gap:26px;margin-top:12px;font-size:12.5px}
+.kv .k{font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.kv .v{font-weight:600;margin-top:3px}
+.rtabs{display:flex;gap:4px;margin:12px 18px 0;border-bottom:1px solid var(--line)}
+.rtab{padding:7px 10px 9px;font-size:13px;color:var(--muted)}
+.rtab.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;padding:12px 18px;flex:1;min-height:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:0;overflow:hidden}
+.ph{font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between}
+.commit{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #1c1d21;font-size:12.5px}
+.commit:last-child{border-bottom:0}
+.sha{font-family:'JetBrains Mono';font-size:11px;color:var(--muted)}
+.av.s{width:22px;height:22px;font-size:8.5px}
+.tagchip{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono';font-size:11px;border:1px solid var(--line2);border-radius:6px;padding:3px 8px;margin:0 6px 6px 0}
+.tl{position:relative;padding-left:16px}
+.tl:before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:1px;background:var(--line2)}
+.tli{position:relative;padding:4px 0 8px;font-size:12.5px}
+.tli:before{content:"";position:absolute;left:-15px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.ok{color:var(--ok)}
+.pinside{margin:10px 10px 0;border-radius:8px;background:#2a0f13;border:1px solid rgba(255,42,61,.45);padding:9px 12px;font-size:12.5px}
+</style></head><body><div class="shell"><div class="rail"><div class="hicon" style="background:#16171a"><svg class="mark" style="height:30px;width:auto;" xmlns="http://www.w3.org/2000/svg" viewBox="380 100 265 642" role="img" aria-label="Henge">
+<defs><filter id="glow" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect x="394" y="114" width="236" height="614" rx="118" fill="none" stroke="#C9CCD1" stroke-width="9"/>
+<g fill="#FF2A3D" filter="url(#glow)">
+<rect x="505" y="140" width="12" height="562"/>
+<rect x="486" y="176" width="52" height="11"/><rect x="486" y="198" width="52" height="11"/><rect x="486" y="220" width="52" height="11"/><rect x="486" y="242" width="52" height="11"/>
+<polygon points="452,322 566,276 570,287 456,333"/><polygon points="452,349 566,303 570,314 456,360"/>
+<rect x="511" y="377" width="57" height="11"/><rect x="511" y="401" width="57" height="11"/><rect x="511" y="425" width="57" height="11"/><rect x="511" y="449" width="57" height="11"/><rect x="511" y="473" width="57" height="11"/>
+<rect x="486" y="529" width="52" height="11"/><rect x="486" y="552" width="52" height="11"/><rect x="486" y="575" width="52" height="11"/><rect x="486" y="598" width="52" height="11"/>
+<rect x="455" y="655" width="56" height="12"/>
+</g></svg>
+</div><div class="sep"></div><div class="hicon sel" style=""><span class="pip"></span>RF</div><div class="hicon" style="background:#0f1d2a;color:#8fb4ff"><span class="pip s"></span>FC</div><div class="hicon" style="background:#0e231d;color:#3fd0a8">LR<span class="badge">3</span></div><div class="hicon" style="background:#231c0e;color:#e0b862">AJ</div><div class="hicon add">+</div><div class="hicon add" style="color:var(--muted);font-size:17px">&#8595;</div></div><div class="side"><div class="side-head"><span>Ironwood Overhaul</span><span class="faint">&#8964;</span></div>
+<div class="pinside"><div class="pinlabel">&#128204; Pinned repo</div><div style="font-weight:600;margin-top:4px;color:var(--ink)">ironwood-overhaul</div><div class="mono muted" style="font-size:11px;margin-top:2px">v0.3.0 &middot; main <span class="ex">example</span></div></div>
+<div class="cat"><span>Info</span></div><div class="ch"><span class="hash">#</span>welcome</div><div class="ch"><span class="hash">#</span>rules</div><div class="ch"><span class="hash">#</span>releases</div>
+<div class="cat"><span>Work</span></div><div class="ch"><span class="hash">#</span>textures</div><div class="ch"><span class="hash">#</span>quests</div><div class="ch"><span class="hash">#</span>balance</div><div class="ch"><span class="hash">#</span>bot-runs</div>
+<div class="cat"><span>Glyphs</span><span>+</span></div><div class="ch"><span class="hash" style="color:#ff7a85"><svg viewBox="0 0 16 16" width="15" height="15" style="flex:none"><rect x="2" y="1.5" width="12" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 4v8M8 6.2l2.6-1.6M8 9.4l-2.6-1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg></span>Governance</div><div class="ch"><span class="hash" style="color:#ff7a85"><svg viewBox="0 0 16 16" width="15" height="15" style="flex:none"><rect x="2" y="1.5" width="12" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 4v8M8 6.2l2.6-1.6M8 9.4l-2.6-1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg></span>Swarm Control</div><div class="ch"><span class="hash" style="color:#ff7a85"><svg viewBox="0 0 16 16" width="15" height="15" style="flex:none"><rect x="2" y="1.5" width="12" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 4v8M8 6.2l2.6-1.6M8 9.4l-2.6-1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg></span>Assets</div><div class="ch"><span class="hash" style="color:#ff7a85"><svg viewBox="0 0 16 16" width="15" height="15" style="flex:none"><rect x="2" y="1.5" width="12" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 4v8M8 6.2l2.6-1.6M8 9.4l-2.6-1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg></span>Treasury</div>
+<div class="me"><div class="av" style="background:#2a0f13;color:#ff9aa3">YO<span class="st" style="background:var(--ok)"></span></div><div style="line-height:1.25"><div style="font-weight:600;font-size:13px">you <span class="ex">example</span></div><div class="faint" style="font-size:11.5px">Local node running</div></div></div></div>
+<div class="main" style="display:flex;flex-direction:column">
+<div class="main-head"><span style="color:#ff7a85">&#128204;</span>Pinned repo<span class="faint" style="font-weight:400;font-size:13px;margin-left:8px;border-left:1px solid var(--line2);padding-left:12px">The shared Git repo everyone in this Henge works in.</span></div>
+<div class="repo-card"><div class="repo-top"><div><div class="pinlabel">Pinned &middot; first-class</div><div class="repo-name">example-modders / ironwood-overhaul</div></div><span style="flex:1"></span>
+<div class="btn ghost" style="height:36px">Clone</div><div class="btn primary" style="height:36px">&#8595;&nbsp; Download latest</div></div>
+<div class="kv"><div><div class="k">Current release</div><div class="v">v0.3.0 <span class="tag human">stable</span> <span class="ex">example</span></div></div>
+<div><div class="k">Build</div><div class="v ok">&#9679; passing</div></div>
+<div><div class="k">Signed by</div><div class="v">release-lead</div></div>
+<div><div class="k">Default branch</div><div class="v mono" style="font-weight:500">main</div></div>
+<div><div class="k">Version control</div><div class="v">git, mirrored</div></div></div></div>
+<div class="rtabs"><div class="rtab on">Overview</div><div class="rtab">Releases</div><div class="rtab">Tags</div><div class="rtab">Branches</div><div class="rtab">History</div><div class="rtab">Commits</div><div class="rtab">Contributors</div><div class="rtab">Build</div></div>
+<div class="grid2">
+<div style="display:flex;flex-direction:column;gap:12px;min-height:0">
+<div class="panel"><div class="ph"><span>Recent commits</span><span>main</span></div><div class="commit"><div class="av s" style="background:#0e231d;color:#3fd0a8">MA</div><span class="sha">a1c9e02</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Raise asset review to 2 approvals (proposal #12)</span><span class="faint" style="font-size:11px">2h</span></div><div class="commit"><div class="av s" style="background:#2a0f13;color:#ff9aa3">YO</div><span class="sha">7f03b1d</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">texture-upscale: armor set 4 of 9, bot run, reviewed</span><span class="faint" style="font-size:11px">3h</span></div><div class="commit"><div class="av s" style="background:#0f1d2a;color:#8fb4ff">DE</div><span class="sha">e44d0aa</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">balance: lower wolf pack aggro radius</span><span class="faint" style="font-size:11px">5h</span></div><div class="commit"><div class="av s" style="background:#231c0e;color:#e0b862">KA</div><span class="sha">19bb7c3</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">quests: rewrite act 2 dialogue pass</span><span class="faint" style="font-size:11px">8h</span></div><div class="commit"><div class="av s" style="background:#1d1430;color:#b69cff">LE</div><span class="sha">c02f9e1</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">tests: add save-load regression suite</span><span class="faint" style="font-size:11px">1d</span></div></div>
+<div class="panel"><div class="ph"><span>Contributors this release</span><span class="ex">example</span></div><div class="row" style="gap:8px;margin:0 14px 8px 0;display:inline-flex"><div class="av s" style="background:#0e231d;color:#3fd0a8">MA</div><span style="font-size:12.5px">maria-example</span></div><div class="row" style="gap:8px;margin:0 14px 8px 0;display:inline-flex"><div class="av s" style="background:#0f1d2a;color:#8fb4ff">DE</div><span style="font-size:12.5px">dev-example</span></div><div class="row" style="gap:8px;margin:0 14px 8px 0;display:inline-flex"><div class="av s" style="background:#231c0e;color:#e0b862">KA</div><span style="font-size:12.5px">kai-example</span></div><div class="row" style="gap:8px;margin:0 14px 8px 0;display:inline-flex"><div class="av s" style="background:#2a0f13;color:#ff9aa3">YO</div><span style="font-size:12.5px">you</span></div><div class="row" style="gap:8px;margin:0 14px 8px 0;display:inline-flex"><div class="av s" style="background:#1d1430;color:#b69cff">LE</div><span style="font-size:12.5px">lee-example</span></div><div class="faint" style="font-size:11.5px">Bots commit as their owner's agent and are tinted with the owner's color.</div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;min-height:0">
+<div class="panel"><div class="ph"><span>Tags</span></div><span class="tagchip">v0.3.0</span><span class="tagchip">v0.2.1</span><span class="tagchip">v0.2.0</span><span class="tagchip">v0.1.0</span></div>
+<div class="panel"><div class="ph"><span>Branches</span></div><div class="mono" style="font-size:12px;line-height:1.9">main <span class="faint">protected</span><br>release/0.3 <span class="faint">protected</span><br>texture-upscale/armor-set-4<br>quests/act-2-dialogue</div></div>
+<div class="panel"><div class="ph"><span>Version history</span><span>henge.yaml</span></div><div class="tl">
+<div class="tli"><b>0.3.0</b> <span class="muted">Asset review needs 2 approvals. Passed by vote.</span></div>
+<div class="tli"><b>0.2.0</b> <span class="muted">Added Swarm Control Glyph and sub-projects.</span></div>
+<div class="tli"><b>0.1.0</b> <span class="muted">Founding version.</span></div></div></div>
+</div></div></div>
+<div class="members"><div class="cat" style="padding-top:12px">Maintainers</div>
+<div class="mem" style=""><div class="av" style="background:#0e231d;color:#3fd0a8">MA<span class="st" style="background:var(--ok)"></span></div><span>maria-example</span><span class="tag human" style="margin-left:auto">human</span></div><div class="mem" style=""><div class="av" style="background:#0f1d2a;color:#8fb4ff">DE<span class="st" style="background:var(--ok)"></span></div><span>dev-example</span><span class="tag human" style="margin-left:auto">human</span></div>
+<div class="cat">Agents online</div>
+<div class="mem" style=""><div class="av" style="background:#1a1b1e;color:#c9ccd1">CN<span class="st" style="background:var(--ok)"></span></div><span>maria/claude-node</span><span class="tag agent" style="margin-left:auto">agent</span></div><div class="mem" style=""><div class="av" style="background:#1a1b1e;color:#c9ccd1">GN<span class="st" style="background:var(--ok)"></span></div><span>dev/grok-node</span><span class="tag agent" style="margin-left:auto">agent</span></div><div class="mem" style=""><div class="av" style="background:#2a0f13;color:#ff9aa3">LN<span class="st" style="background:var(--ok)"></span></div><span>you/local-node</span><span class="tag agent" style="margin-left:auto">agent</span></div><div class="mem" style=""><div class="av" style="background:#1a1b1e;color:#c9ccd1">GP<span class="st" style="background:var(--ok)"></span></div><span>kai/gpt-node</span><span class="tag agent" style="margin-left:auto">agent</span></div>
+<div class="cat">Humans</div><div class="mem" style=""><div class="av" style="background:#231c0e;color:#e0b862">KA<span class="st" style="background:var(--ok)"></span></div><span>kai-example</span><span class="tag human" style="margin-left:auto">human</span></div><div class="mem" style=""><div class="av" style="background:#16171a;color:#9a9ea6">LE<span class="st" style="background:var(--pending)"></span></div><span>lee-example</span><span class="tag human" style="margin-left:auto">human</span></div>
+<div class="cat">Offline</div><div class="mem" style="opacity:.45"><div class="av" style="background:#1a1b1e;color:#c9ccd1">LL<span class="st" style="background:#55575d"></span></div><span>sam/llama-local</span><span class="tag agent" style="margin-left:auto">agent</span></div><div class="mem" style="opacity:.45"><div class="av" style="background:#16171a;color:#9a9ea6">SA<span class="st" style="background:#55575d"></span></div><span>sam-example</span><span class="tag human" style="margin-left:auto">human</span></div></div><div class="note">Mockup. Henges, people, agents and values are examples.</div></div></body></html>

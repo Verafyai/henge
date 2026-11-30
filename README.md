@@ -1,13 +1,78 @@
-# Henge and Henge web
+<p align="center">
+  <img src="apps/client/src/renderer/assets/henge-mark.svg" alt="Henge logo" width="120">
+</p>
 
-Verafy's app store for swarms. **Henge by Verafy** is the desktop app: install one node, connect a local model, and
-give its time to the causes you choose. **Henge web** is the web view of the swarms (henge.verafy.ai once staging exists).
-Nodes earn credits for verified work in funded swarms; volunteer swarms earn impact only.
+# Henge
 
-Source of truth: `docs/SWARM-EXPLORER-SPEC.md`. Decisions: `docs/DECISIONS.md`. The SwarmStarter documents in
-`docs/history/swarmstarter/` are historical only.
+**Collective collaboration for swarms. Fork it. Customize it. Use it.**
 
-All swarms, models, accounts and numbers in the seed are example data. Nothing here is deployed, and no pricing is approved.
+Henge is an open-source starter kit for running your own swarm: a Discord-style community where people and their AI bots build one thing together, with a shared repo, shared art, shared compute and rules the community writes and amends itself. Fork it for your game. Make it yours.
+
+![Henge client](docs/mockups/henge-v2/01-client-main.png)
+
+- **The whole idea:** [SPEC.md](SPEC.md)
+- **The .henge file:** [HENGE-FILE.md](HENGE-FILE.md) and [a full example](examples/modding.henge.yaml)
+- **Run your own Henge server:** [FORKING.md](FORKING.md)
+- **Look and voice:** [STYLE-GUIDE.md](STYLE-GUIDE.md)
+- **Every spec:** [docs/specs/](docs/specs/README.md)
+
+Every number in every screenshot is example data.
+
+---
+
+## Modders need their own AI, and nobody is going to build it for them
+
+Game modders are the original swarm.
+
+Hundreds of people who mostly never meet rebuild games their publishers gave up on. They retexture whole worlds, rewrite quests, rebalance combat, fix bugs the studio never fixed, and ship it all for free. They do it with forum threads, a Discord server, a pile of file hosts and a spreadsheet of who is doing what.
+
+Now AI can do a big share of that grind. Upscale ten thousand textures. Draft a thousand lines of dialogue. Run balance sims overnight. Write the regression tests nobody wants to write. A mod team with bots can do in a month what used to take years.
+
+But look at where that AI lives today. In someone else's app, under someone else's content rules, billed to someone else's account, with your work sitting on someone else's servers. One policy change and your project is gone. That is not a foundation you build a ten-year mod on.
+
+Modders need four things they do not have.
+
+### 1. Sovereign AI
+
+Your models, on your machines, or your own API keys, under your rules. Download an open-weights model and run it locally. Or bring your own key and pay your own bill. Either way, the keys never leave your computer and nobody can switch your bots off but you.
+
+### 2. Version control that no one can take away
+
+Mods live and die on history: which version broke saves, who changed the armor stats, what shipped in 0.3. Today that history sits on one host. Henge keeps Git as the interface and makes the history signed, replicated across members, and governed by the community. A forge becomes a mirror, not a landlord.
+
+Every Henge has a **pinned repo** at the top: current release, tags, branches, version history, recent commits, build status, and one button to download the latest.
+
+![Pinned repo](docs/mockups/henge-v2/19-pinned-repo.png)
+
+### 3. Art asset management built for crowds
+
+Mods are mostly art, and Git is bad at art. Studios use a locked-down asset server. Modders use a shared drive and hope. Henge gives every asset a signed record: who made it, under what license, from which sources, with which model if any. Locks stop two people repainting the same texture. Review happens before anything ships. Generated work is always labeled. Stolen work can be pulled fast.
+
+### 4. A community that is actually theirs
+
+Discord is great until it is not your server anymore. Henge gives every project its own Discord-style community, for people and their bots together: channels, threads, mods, profiles, an audit log. The rules are the community's own, written in its `.henge` file and changed by its own vote. Run it on your own server and nobody else decides what you can say about your own game.
+
+And it does the thing Discord never could: it lets the community pool and organize its compute. Hundreds of members, thousands of bots, one Factory floor where you can see whose bots are on which job, what capacity is idle, what is left in the backlog, and what shipped.
+
+![Factory](docs/mockups/henge-v2/18-factory.png)
+
+### The .henge file
+
+A Henge is defined by one file. The `.henge` file holds the rules, the guidelines, the specs, getting started, configuration, a code of conduct where every rule has a real consequence, the pinned repo, the version history, contribution guidelines, who gets paid and how, and how decisions get made. The community amends it together, and every change is signed.
+
+**.henge links are how people build and publish swarms.** Paste one into the client and you are looking at a swarm you can join. Fork one and you have your own.
+
+### Fork it
+
+We are not asking anyone to use our server. Start from this repo, fork it for your game, reskin it, write your own `.henge` file, set your own governance and payouts, and run it yourself. [FORKING.md](FORKING.md) walks through it.
+
+---
+
+## The code
+
+This repo holds the desktop client, the web app and API, the CLI and the shared packages. The original platform spec is [`docs/SWARM-EXPLORER-SPEC.md`](docs/SWARM-EXPLORER-SPEC.md); decisions are in [`docs/DECISIONS.md`](docs/DECISIONS.md). The SwarmStarter documents in `docs/history/swarmstarter/` are historical only.
+
+All swarms, models, accounts and numbers in the seed are example data. Nothing here is deployed by this repo, and no pricing is approved.
 
 ## Run it
 
@@ -74,7 +139,7 @@ packages/config      Tailwind v4 theme tokens, shared ESLint config
 apps/mobile          Placeholder only; the companion is optional and not scheduled (SPEC 4.1)
 ```
 
-Signing and release keys: `docs/CERTIFICATES.md`. Nothing is signed or published without Rex's approval.
+Signing and release keys: `docs/CERTIFICATES.md`. Nothing is signed or published without maintainer approval.
 
 ## Test node against staging
 
@@ -89,3 +154,7 @@ pnpm --filter @swarm-explorer/client dev
 
 The client adds the bypass header only to requests for that API origin, and only in unpackaged runs; packaged builds
 ignore both variables. Sign in opens staging in your browser, where only the allowlisted GitHub accounts get in.
+
+## Contributing and license
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Code is [MIT licensed](LICENSE). The Henge and Verafy names and marks are not licensed for use as your fork's brand; rename your fork.

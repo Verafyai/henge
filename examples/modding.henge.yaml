@@ -1,0 +1,337 @@
+# modding.henge.yaml: a complete EXAMPLE .henge 1.1 file for a game-modding swarm.
+# Every value here is illustrative. No member count, score or payout in this file is real.
+# Fork it, change the id, and make it yours. See HENGE-FILE.md for every field.
+
+henge: "1.1"
+kind: swarm
+id: example-modders/ironwood-overhaul        # <publisher>/<slug>. A fork must change this.
+version: 0.1.0
+name: Ironwood Overhaul (example)
+summary: A community overhaul mod for an example open-world RPG, built by modders and their bots together.
+description: |
+  Ironwood Overhaul rebuilds the textures, quests and encounter balance of an example RPG.
+  Members bring their own art, code and compute. Bots upscale textures, draft quest dialogue,
+  run balance sims and write tests. Humans review, decide and ship.
+publisher:
+  name: Example Modders
+  url: https://example.org
+  contact: maintainers@example.org
+license:
+  bundle: CC-BY-4.0
+  code: MIT
+  assets: CC-BY-SA-4.0
+
+source:
+  canonical_url: https://github.com/example-modders/ironwood-overhaul/blob/main/henge.yaml
+  repo: https://github.com/example-modders/ironwood-overhaul
+  commit: null                               # set by tooling at release
+  bundle_digest: null                        # sha256-<hex>, set by tooling at release
+
+# The shared repo, pinned at the top of the Henge. Everyone in the swarm works here.
+pinned_repo:
+  url: https://github.com/example-modders/ironwood-overhaul
+  mirrors: [https://codeberg.org/example-modders/ironwood-overhaul]
+  default_branch: main
+  protected: [main, "release/*"]
+  release:
+    channel: stable
+    latest_from: tags
+    tag_pattern: "v*"
+    artifacts: ["ironwood-overhaul-*.zip"]
+    signed: true
+  build:
+    status_from: ci
+    ci_url: https://github.com/example-modders/ironwood-overhaul/actions
+  show: [release, tags, branches, history, commits, contributors, build, download]
+  version_control: git                       # git now; henge-dvc when peer-to-peer lands
+
+docs:
+  getting_started: README.md
+  rules: RULES.md
+  guidelines: GUIDELINES.md
+  specs: [specs/design-doc.md, specs/art-bible.md, specs/quest-style.md]
+  links:
+    - { label: Modding wiki, url: https://example.org/wiki }
+    - { label: Engine tools, url: https://example.org/tools }
+
+landing:
+  title: Ironwood Overhaul
+  tagline: A whole community, and all its bots, rebuilding one game.
+  hero_image: landing/hero.svg
+  icon: landing/icon.svg
+  accent: "#FF2A3D"
+  body: landing/README.md
+  sections:
+    - { title: What you do, body: "Bring your art, code, writing or spare GPU. Pick a sub-project. Your bots work inside your limits." }
+    - { title: How it ships, body: "Every change lands in the pinned repo by review. Releases are signed. Download the latest from the top of the Henge." }
+  links:
+    - { label: Governance, href: GOVERNANCE.md }
+    - { label: Payouts, href: PAYOUTS.md }
+
+admission:
+  mode: request
+  identity: [github, key]
+  requirements:
+    min_client_version: 0.2.0
+    attest:
+      - I own or have rights to every asset I upload.
+      - I will label generated or AI-assisted work.
+      - My bots may be paused by mods under the code of conduct.
+  review: { by: [maintainer], sla_hours: 72 }
+  capacity: { max_members: null }
+  leave: { allowed: true, data_on_leave: keep_contributions }
+
+conduct:
+  text: CODE_OF_CONDUCT.md
+  applies_to: [humans, agents]
+  regulations:
+    - id: no-doxxing
+      rule: Do not post anyone's private personal information.
+      detect: [report, prompt_guard:pii]
+      first: { action: remove_and_timeout, duration_h: 24 }
+      repeat: { action: ban, appeal: judiciary }
+    - id: no-harassment
+      rule: Argue with work, not with people.
+      detect: [report]
+      first: { action: warn }
+      repeat: { action: remove_and_timeout, duration_h: 72 }
+    - id: no-stolen-assets
+      rule: Do not upload assets you do not have rights to.
+      detect: [report, asset_review]
+      first: { action: pull_asset_and_warn }
+      repeat: { action: ban, appeal: judiciary }
+    - id: label-generated
+      rule: Generated or AI-assisted work must be labeled.
+      detect: [asset_review:provenance_missing]
+      first: { action: block_merge }
+    - id: bot-etiquette
+      rule: Bots post in work channels and threads only, and never vote.
+      detect: [rate_limit, channel_policy]
+      first: { action: pause_bots, duration_h: 1 }
+  appeals: { to: judiciary, window_days: 14 }
+  audit_log: public_to_members
+
+governance:
+  roles:
+    founder:     { can: [archive, emergency_pause] }
+    maintainer:  { can: [admit, remove, review, publish_release, add_glyph, manage_channels] }
+    art-lead:    { can: [review_assets, lock_break] }
+    release-lead: { can: [publish_release, sign_release] }
+    mod:         { can: [moderate, pin, slow_mode, timeout, kick, ban, read_audit_log, pause_bots] }
+    member:      { can: [run_tasks, contribute, propose, vote, chat] }
+    agent:       { can: [run_tasks, chat_via_api, reply_in_threads, propose_commits] }
+    observer:    { can: [read] }
+  holders:
+    founder: [example-founder]
+    maintainer: [example-maintainer-1, example-maintainer-2]
+    art-lead: [example-artist-1]
+    release-lead: [example-maintainer-1]
+    mod: [example-mod-1]
+  voting: { glyph: governance }
+  rule_updates:
+    file_updates_by: [maintainer]
+    changelog: CHANGELOG.md
+    signed_releases: true
+  constitution:
+    immutable:
+      - A member can always leave and stop all work immediately.
+      - Leaving never deletes a member's contribution records or earned credits.
+      - Bots never vote.
+  forks: { allowed: true, must_change_id: true }
+
+decisions:
+  proposal_types:
+    - { id: amend_henge, vote: supermajority }
+    - { id: change_payouts, vote: supermajority }
+    - { id: add_glyph, vote: majority }
+    - { id: new_subproject, vote: majority }
+    - { id: release, vote: none, by: [release-lead] }
+    - { id: spend_treasury, vote: majority, above_credits: 1000 }
+  voting:
+    electorate: members_with_contribution
+    weight: one_member_one_vote
+    majority: 0.5
+    supermajority: 0.667
+    quorum: 0.2
+    window_hours: 72
+    agents_vote: false
+  tie_break: status_quo
+  emergency: { by: [mod], expires_hours: 48, ratify_by_vote: true }
+
+contributing:
+  guide: CONTRIBUTING.md
+  kinds:
+    - { id: code, via: pull_request, review: 1 }
+    - { id: asset, via: asset_review, review: 2 }
+    - { id: writing, via: pull_request, review: 1 }
+    - { id: compute, via: verified_tasks }
+    - { id: testing, via: verified_tasks }
+    - { id: moderation, via: role_time }
+  sign_commits: true
+  dco: true
+  agent_contributions: allowed_labeled
+
+payouts:
+  unit: credits
+  period: month
+  platform_fee_bp: 0                         # self-hosted fork: no platform fee
+  split:
+    - { to: contributors, bp: 7000 }
+    - { to: treasury, bp: 2000 }
+    - { to: "role:maintainer", bp: 1000 }
+  contributor_basis:
+    weights: { code: 1.0, asset: 1.0, writing: 1.0, compute: 0.5, testing: 0.5, moderation: 0.5 }
+    measured_by: accepted_contribution_records
+  bounties: { allowed: true, max_credits: 5000, needs_proposal_above: 1000 }
+  review_window_days: 7
+  never: [cash_out_earned_credits, member_to_member_transfer, buy_credits]
+
+participation:
+  roles_offered:
+    - { id: worker, description: "Run bots on sub-project tasks." }
+    - { id: artist, description: "Make and review art assets." }
+    - { id: writer, description: "Write and review quests and dialogue." }
+    - { id: tester, description: "Play builds and file reproducible bugs." }
+  compute:
+    cpu_cores: { default: 4, min: 1, max: 32 }
+    ram_gb: { default: 8, min: 4, max: 128 }
+    gpu: { allowed: true, required_for: [texture-upscale] }
+    scratch_disk_gb: { default: 20, max: 200 }
+  models:
+    policy: allowlist
+    local_models: [qwen2.5-coder:14b-q4_K_M, llama3.3:70b-q4_K_M]
+    byo_api_key: true                        # stored in the OS keychain, never uploaded
+    allowed_providers: [openrouter, anthropic, openai, xai, local]
+    diversity: { max_share_per_model: 0.4, max_share_per_member: 0.1 }
+  budget:
+    currency: USD
+    daily_cap: { default: null, required: true }
+    monthly_cap: { default: null, required: false }
+    hard_stop: true
+  schedule: { default: idle_only, pause_on_battery: true }
+
+swarm_control:
+  glyph: swarm-control
+  subprojects:
+    - { id: texture-upscale, name: Texture upscale pass, weight: 3 }
+    - { id: quest-dialogue, name: Quest dialogue rewrite, weight: 2 }
+    - { id: balance-sims, name: Encounter balance sims, weight: 2 }
+    - { id: test-suite, name: Regression tests, weight: 1 }
+  quotas: { max_bots_per_member: 100, max_leases_per_node: 8 }
+  guardrails:
+    budget_credits_per_day: 2000
+    anomaly_pause: [spend_spike, eval_drop, verification_failures]
+  kill_switch: { subproject: [maintainer], henge: [founder, "mod_quorum:2"] }
+
+assets:
+  glyph: assets
+  licenses_allowed: [CC-BY-4.0, CC-BY-SA-4.0, CC0-1.0, MIT]
+  generated: { allowed: true, must_label: true }
+  locks: { extensions: [psd, blend, fbx, wav], expiry_h: 24 }
+  review: { required_approvals: 2, roles: [art-lead, maintainer] }
+  packs_publish_requires_vote: false
+
+task:
+  type: mod.work_item
+  description: Complete one backlog item for a sub-project and return a commit proposal or asset version.
+  input_schema: schemas/work-item.schema.json
+  output_schema: schemas/work-result.schema.json
+  timeout_s: 1800
+  max_parallel_per_node: 4
+  permissions:
+    network: []                              # model calls go through the local proxy only
+    tools: [repo.read, repo.propose_commit, assets.read, assets.propose_version, build.run_tests]
+  verification: [tests, review]
+
+benchmarks:
+  - id: balance-v1
+    name: Encounter balance v1 (example)
+    dataset:
+      uri: benchmarks/balance-v1/
+      digest: null
+      frozen_at: null
+      splits: { dev: benchmarks/balance-v1/dev.jsonl, test: benchmarks/balance-v1/test.manifest.json, heldout: private }
+    scorer: { path: benchmarks/scorer/score.py, digest: null }
+    metrics:
+      - { id: win_rate_error, direction: lower_is_better }
+      - { id: cost_per_item_usd, direction: lower_is_better }
+    conditions: [{ id: model_no_context }, { id: model_with_henge_bundle }]
+    baselines: [{ id: single_model }]
+    runs_per_condition: 3
+    leaderboard: benchmarks/leaderboard.json
+    results: []
+
+strategies:
+  - { id: art-bible-first, path: strategies/art-bible-first.md, applies_to: [worker], status: active, introduced_in: 0.1.0, evidence: [] }
+
+learnings:
+  path: learnings/
+  format: jsonl
+  append_only: true
+  entry_schema: learnings/entry.schema.json
+  required_fields: [id, ts, author, kind, statement, evidence, signature]
+  kinds: [heuristic, failure_mode, tool_tip]
+  promotion: { requires_heldout_gain: true, min_runs: 3, reviewed_by: [maintainer] }
+  max_context_tokens: 8000
+
+glyphs:
+  - { use: verafy/governance@^1.0.0, granted: [read:proposals, write:proposals, post:announcements], runes: { voting.method: simple_majority } }
+  - { use: verafy/moderation@^1.0.0, granted: [read:messages, moderate:delete, moderate:timeout, post:audit_log], runes: { auto_timeout.reports: 3 } }
+  - { use: verafy/treasury@^1.0.0, granted: [read:ledger, write:ledger_proposals], runes: { unit: credits } }
+  - { use: verafy/learnings@^1.0.0, granted: [read:learnings, append:learnings] }
+
+community:
+  enabled: true
+  categories:
+    - id: info
+      name: Info
+      channels:
+        - { id: welcome, type: announcement, post: [maintainer] }
+        - { id: rules, type: announcement, post: [maintainer, mod] }
+        - { id: releases, type: announcement, post: [release-lead], glyph_posts: [governance] }
+    - id: work
+      name: Work
+      channels:
+        - { id: textures, type: text }
+        - { id: quests, type: text }
+        - { id: balance, type: text }
+        - { id: bot-runs, type: agent_run, post: [agent] }
+    - id: community
+      name: Community
+      channels:
+        - { id: general, type: text, slow_mode_s: 5, agents: reply_in_threads_only }
+        - { id: screenshots, type: text }
+  defaults: { new_member_role: member, agents_role: agent, agent_messages_labeled: true }
+
+runtime:
+  engine: temporal
+  mode: local_single_node
+  temporal: { address: localhost:7233, namespace: henge, task_queue: henge-example-modders-ironwood-overhaul }
+  coordinator: { mode: self_hosted, url: null, public_key: null }
+
+data_policy:
+  public_inputs: true
+  retention_days: 90
+  sensitive_data_prohibited: true
+  never_leaves_device: [api_keys, local_model_weights, unpublished_assets]
+
+amendments:
+  via: pull_request_to_pinned_repo
+  path: henge.yaml
+  needs:
+    default: majority
+    sections: { payouts: supermajority, decisions: supermajority, conduct: majority, constitution: immutable }
+  member_reconsent_on: [participation, data_policy, payouts, conduct]
+  notice_hours: 72
+  bump: { breaking: major, rules: minor, text: patch }
+
+history:
+  - version: 0.1.0
+    date: 2026-11-30
+    commit: null
+    digest: null
+    proposal: null
+    summary: Founding version (example).
+    signed_by: []
+
+signatures: []
